@@ -134,7 +134,7 @@ defineProps({
 </script>
 
 <style scoped>
-:deep(.template-${id} .section-title) {
+:deep(.section-title) {
   padding-bottom: 5px;
   border-bottom: 1px solid var(--tpl-border);
 }

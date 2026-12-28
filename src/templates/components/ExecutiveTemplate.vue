@@ -18,28 +18,28 @@ defineProps({
 </script>
 
 <style scoped>
-:deep(.template-executive .template-page) {
+:deep(.template-page) {
   gap: calc(var(--tpl-section-gap) * 1.05);
 }
 
-:deep(.template-executive .personal-layout) {
+:deep(.personal-layout) {
   padding: 22px;
   border-bottom: none;
   background: var(--tpl-primary);
 }
 
-:deep(.template-executive .person-name),
-:deep(.template-executive .target-position),
-:deep(.template-executive .contact-list) {
+:deep(.person-name),
+:deep(.target-position),
+:deep(.contact-list) {
   color: #fff;
 }
 
-:deep(.template-executive .section-title) {
+:deep(.section-title) {
   padding-bottom: 6px;
   border-bottom: 2px solid var(--tpl-accent);
 }
 
-:deep(.template-executive .section-title::before) {
+:deep(.section-title::before) {
   display: none;
 }
 </style>

@@ -18,22 +18,22 @@ defineProps({
 </script>
 
 <style scoped>
-:deep(.template-academic .personal-layout) {
+:deep(.personal-layout) {
   grid-template-columns: 1fr;
   align-items: start;
   border-bottom: 1px solid var(--tpl-border);
 }
 
-:deep(.template-academic .person-name) {
+:deep(.person-name) {
   color: var(--tpl-text);
   font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif CN', serif;
 }
 
-:deep(.template-academic .section-title) {
+:deep(.section-title) {
   color: var(--tpl-text);
 }
 
-:deep(.template-academic .resume-section:not(.section-personalInfo)) {
+:deep(.resume-section:not(.section-personalInfo)) {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--tpl-border);
 }

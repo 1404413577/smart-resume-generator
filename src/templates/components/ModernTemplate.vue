@@ -18,24 +18,24 @@ defineProps({
 </script>
 
 <style scoped>
-:deep(.template-modern .template-page) {
+:deep(.template-page) {
   display: flex;
   flex-direction: column;
   gap: var(--tpl-section-gap);
 }
 
-:deep(.template-modern .resume-section:not(.section-personalInfo)) {
+:deep(.resume-section:not(.section-personalInfo)) {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--tpl-border);
 }
 
-:deep(.template-modern .section-title) {
+:deep(.section-title) {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-:deep(.template-modern .section-title::before) {
+:deep(.section-title::before) {
   content: '';
   width: 4px;
   height: 1em;

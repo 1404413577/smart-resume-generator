@@ -3,6 +3,7 @@
   "short_name": "简历编辑器",
   "description": "专业的在线简历编辑器，提供多种精美简历模板，支持实时预览、PDF导出。",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#409eff",

@@ -141,6 +141,16 @@ const templateProfiles = {
     summary: '头像自适应模板：有头像时保留专门形象区，没有头像时自动收拢为文字主导页眉。',
     photoPosition: 'center',
     photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 144"%3E%3Crect width="120" height="144" fill="%23e5e7eb"/%3E%3Ccircle cx="60" cy="52" r="25" fill="%239ca3af"/%3E%3Cpath d="M24 125c6-28 66-28 72 0" fill="%239ca3af"/%3E%3C/svg%3E'
+  },
+  editorial: {
+    targetPosition: '内容运营',
+    summary: '重视内容策划、品牌表达和阅读体验，擅长把复杂信息整理成有节奏的叙事。',
+    photoPosition: 'right'
+  },
+  'tech-grid': {
+    targetPosition: '全栈工程师',
+    summary: '关注工程质量、系统设计和性能优化，习惯用数据验证技术方案的实际效果。',
+    photoPosition: 'left'
   }
 }
 

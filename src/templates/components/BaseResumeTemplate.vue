@@ -188,7 +188,9 @@ const BASE_PREVIEW_THEMES = {
   executive: { primary: '#111827', secondary: '#374151', accent: '#b45309', border: '#d1d5db' },
   academic: { primary: '#1f2937', secondary: '#4b5563', accent: '#6b7280', border: '#9ca3af' },
   'ats-clean': { primary: '#111111', secondary: '#333333', accent: '#111111', border: '#111111' },
-  timeline: { primary: '#8b1e3f', secondary: '#334155', accent: '#8b1e3f', border: '#c9c2bc' }
+  timeline: { primary: '#8b1e3f', secondary: '#334155', accent: '#8b1e3f', border: '#c9c2bc' },
+  editorial: { primary: '#2f2a24', secondary: '#5c554b', accent: '#b4532a', border: '#d8cfc2' },
+  'tech-grid': { primary: '#0f172a', secondary: '#334155', accent: '#0891b2', border: '#cbd5e1' }
 }
 
 const { globalSettings, templateVars } = useTemplateTheme(props, {

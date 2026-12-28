@@ -83,7 +83,9 @@
                 <ul>
                   <li>结构化编辑与实时预览</li>
                   <li>模板中心与设计样式调整</li>
-                  <li>PDF/Word 导出主路径</li>
+                  <li>PDF/Word 导出前检查与失败诊断</li>
+                  <li>多简历管理与本地版本历史</li>
+                  <li>JD 关键词匹配与 ATS 检查</li>
                   <li>可配置 AI 对话助手与章节内容应用</li>
                 </ul>
               </div>
@@ -93,7 +95,7 @@
                   <li>云同步和账号体系</li>
                   <li>OCR 图片识别导入</li>
                   <li>在线客服或托管后端服务</li>
-                  <li>多简历版本历史管理</li>
+                  <li>模板商城与自由拖拽布局编辑器</li>
                 </ul>
               </div>
             </div>
@@ -136,13 +138,18 @@ const features = [
   },
   {
     title: '导出能力',
-    description: '支持 PDF 与 Word 导出，覆盖投递、打印和本地备份的主要场景。',
+    description: '支持 PDF 与 Word 导出，导出前检查缺失项与分页风险，失败时给出针对性诊断。',
     icon: Download
   },
   {
     title: '本地保存',
-    description: '默认在浏览器 IndexedDB 中保存简历和设置，支持导出/导入简历 JSON 备份，不要求用户接入后端服务。',
+    description: '默认在浏览器 IndexedDB 中保存多份简历、设置和历史版本，支持导出/导入简历 JSON 备份，不要求用户接入后端服务。',
     icon: DataLine
+  },
+  {
+    title: 'JD 匹配',
+    description: '粘贴岗位 JD 后在本地提取关键词，分析覆盖率、缺失关键词和 ATS 友好度，并给出修改建议。',
+    icon: MagicStick
   },
   {
     title: 'AI 辅助',

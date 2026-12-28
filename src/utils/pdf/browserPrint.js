@@ -14,6 +14,10 @@ export async function printResume(elementId = null, options = {}) {
   } = options
 
   try {
+    if (typeof window === 'undefined' || typeof window.print !== 'function') {
+      throw new Error('当前浏览器不支持打印导出')
+    }
+
     // 保存原始标题
     const originalTitle = document.title
     document.title = title

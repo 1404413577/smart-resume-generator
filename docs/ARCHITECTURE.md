@@ -42,11 +42,11 @@ src/
 │   ├── resumeNormalizer.js # 补齐缺失字段、兼容历史字段名
 │   └── resumeValidator.js  # 轻量校验 { valid, errors, warnings }
 ├── templates/
-│   ├── index.js            # 模板注册表（8 套）与查询函数
+│   ├── index.js            # 模板注册表（10 套）与查询函数
 │   ├── templateCategories.js
 │   ├── templateHelpers.js  # 模板 CSS 变量、章节可见性/排序、日期与技能格式化
 │   ├── validators/validateTemplateRegistry.js
-│   └── components/         # BaseResumeTemplate + 8 个模板组件
+│   └── components/         # BaseResumeTemplate + 10 个模板组件
 ├── services/exportService.js
 ├── composables/
 │   ├── useResumeExport.js  # PDF / Word 导出状态与提示

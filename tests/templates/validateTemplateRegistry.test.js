@@ -15,8 +15,8 @@ describe('template registry', () => {
     expect(result.errors).toEqual([])
     expect(result.warnings).toEqual([])
     expect(result.valid).toBe(true)
-    expect(result.templateIds).toHaveLength(8)
-    expect(result.categoryIds).toHaveLength(5)
+    expect(result.templateIds).toHaveLength(10)
+    expect(result.categoryIds).toHaveLength(7)
   })
 
   it('reports duplicate ids, unknown categories and missing component mappings', () => {

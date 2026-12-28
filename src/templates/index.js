@@ -7,6 +7,8 @@ import AcademicTemplate from './components/AcademicTemplate.vue'
 import AtsCleanTemplate from './components/AtsCleanTemplate.vue'
 import TimelineTemplate from './components/TimelineTemplate.vue'
 import PortraitColumnTemplate from './components/PortraitColumnTemplate.vue'
+import EditorialTemplate from './components/EditorialTemplate.vue'
+import TechGridTemplate from './components/TechGridTemplate.vue'
 export { templateCategories } from './templateCategories'
 
 const templates = {
@@ -17,7 +19,9 @@ const templates = {
   academic: markRaw(AcademicTemplate),
   'ats-clean': markRaw(AtsCleanTemplate),
   timeline: markRaw(TimelineTemplate),
-  'portrait-column': markRaw(PortraitColumnTemplate)
+  'portrait-column': markRaw(PortraitColumnTemplate),
+  editorial: markRaw(EditorialTemplate),
+  'tech-grid': markRaw(TechGridTemplate)
 }
 
 export const templateRegistry = {
@@ -86,6 +90,22 @@ export const templateRegistry = {
     fixedLayout: true,
     features: ['头像自适应', '固定双栏', '信息侧栏', '打印稳定'],
     suitableFor: ['管理岗', '销售', '顾问', '通用岗位']
+  },
+  editorial: {
+    name: '杂志编辑',
+    component: templates.editorial,
+    description: '衬线标题与编号章节的杂志排版，强调阅读节奏和留白',
+    category: 'editorial',
+    features: ['衬线标题', '编号章节', '杂志留白', '实时样式控制'],
+    suitableFor: ['内容运营', '品牌市场', '设计相关', '通用岗位']
+  },
+  'tech-grid': {
+    name: '技术网格',
+    component: templates['tech-grid'],
+    description: '深色技术页眉与网格背景，适合研发、数据和工程岗位',
+    category: 'technology',
+    features: ['深色技术页眉', '网格背景', '等宽字体', '技能标签'],
+    suitableFor: ['前端开发', '后端开发', '数据工程', '技术管理']
   }
 }
 

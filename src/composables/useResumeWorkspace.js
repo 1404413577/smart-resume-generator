@@ -9,7 +9,8 @@ import {
   Star,
   FolderOpened,
   Brush,
-  MagicStick
+  MagicStick,
+  Aim
 } from '@element-plus/icons-vue'
 import { useResumeStore } from '@stores/resume'
 import { useWindowSize } from '@vueuse/core'
@@ -26,7 +27,8 @@ export const RESUME_MODULES = [
 
 export const WORKSPACE_LINKS = [
   { path: '/design', name: '设计与样式', description: '模板配色', icon: Brush },
-  { path: '/ai-assistant', name: 'AI助手', description: '内容优化', icon: MagicStick }
+  { path: '/ai-assistant', name: 'AI助手', description: '内容优化', icon: MagicStick },
+  { path: '/jd-match', name: 'JD匹配', description: 'ATS 检查', icon: Aim }
 ]
 
 const INITIAL_SUGGESTIONS = [

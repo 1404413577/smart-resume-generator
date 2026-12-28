@@ -56,12 +56,28 @@
         v-model="showSectionSort"
         @order-changed="handleSectionOrderChanged"
       />
+
+      <ExportCheckDialog
+        v-model="preflightVisible"
+        :issues="preflightIssues"
+        :target="preflightTarget"
+        :exporting="isExporting || isExportingWord"
+        @confirm="confirmPreflightExport"
+        @issue-click="handlePreflightIssue"
+      />
+
+      <ExportDiagnosisDialog
+        v-model="diagnosisVisible"
+        :diagnosis="diagnosis"
+        @update:model-value="closeDiagnosis"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Edit, View, MagicStick as AIMagic } from '@element-plus/icons-vue'
 import { useResumeStore } from '@stores/resume'
@@ -71,9 +87,11 @@ import WorkspaceSidebar from '@components/resume/WorkspaceSidebar.vue'
 import EditorPane from '@components/resume/EditorPane.vue'
 import PreviewPane from '@components/resume/PreviewPane.vue'
 import SectionSortDialog from '@components/resume/SectionSortDialog.vue'
+import ExportCheckDialog from '@components/common/ExportCheckDialog.vue'
+import ExportDiagnosisDialog from '@components/common/ExportDiagnosisDialog.vue'
 
 const resumeStore = useResumeStore()
-
+const route = useRoute()
 
 const {
   isMobile,
@@ -96,16 +114,54 @@ const {
 
 const showSectionSort = ref(false)
 
+const handlePreflightNavigate = (section) => {
+  if (section === 'preview') {
+    document.getElementById('resume-preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return
+  }
+  handleModuleChange(section)
+}
+
 const {
   isExporting,
   isExportingWord,
+  preflightVisible,
+  preflightIssues,
+  preflightTarget,
+  diagnosisVisible,
+  diagnosis,
   exportPDF: handleExportPDF,
-  exportWord: handleExportWord
-} = useResumeExport(resumeStore)
+  exportWord: handleExportWord,
+  confirmPreflightExport,
+  handlePreflightIssue,
+  closeDiagnosis
+} = useResumeExport(resumeStore, { onNavigate: handlePreflightNavigate })
 
 const handleSectionOrderChanged = () => {
   ElMessage.success('章节排序已更新')
 }
+
+watch(
+  () => route.query.module,
+  (moduleId) => {
+    if (moduleId && RESUME_MODULES.some(module => module.id === moduleId)) {
+      handleModuleChange(moduleId)
+    }
+  },
+  { immediate: true }
+)
+
+const handleShortcutExport = () => {
+  handleExportPDF()
+}
+
+onMounted(() => {
+  window.addEventListener('resume:export-pdf', handleShortcutExport)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resume:export-pdf', handleShortcutExport)
+})
 </script>
 
 <style scoped>

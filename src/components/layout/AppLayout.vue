@@ -20,6 +20,25 @@
           </router-link>
         </nav>
 
+        <div class="header-resume-actions">
+          <el-button
+            size="small"
+            :icon="Files"
+            class="resume-manager-btn"
+            @click="showResumeManager = true"
+          >
+            {{ resumeStore.currentResumeTitle }}
+          </el-button>
+          <el-button
+            size="small"
+            :icon="Clock"
+            class="version-history-btn"
+            @click="showVersionHistory = true"
+          >
+            版本
+          </el-button>
+        </div>
+
         <!-- 移动端菜单按钮 -->
         <div class="mobile-menu-btn" @click="isDrawerVisible = true">
           <el-icon><Menu /></el-icon>
@@ -46,8 +65,22 @@
         >
           {{ link.label }}
         </router-link>
+        <button type="button" class="drawer-link drawer-action" @click="openResumeManagerFromDrawer">
+          <el-icon><Files /></el-icon>
+          我的简历
+        </button>
+        <button type="button" class="drawer-link drawer-action" @click="openVersionHistoryFromDrawer">
+          <el-icon><Clock /></el-icon>
+          版本历史
+        </button>
       </div>
     </el-drawer>
+
+    <ResumeManagerDialog
+      v-model="showResumeManager"
+      @open-versions="handleOpenVersions"
+    />
+    <VersionHistoryDialog v-model="showVersionHistory" />
 
     <!-- 页面内容 -->
     <main class="main-content">
@@ -63,16 +96,38 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Document, Menu } from '@element-plus/icons-vue'
+import { Document, Menu, Files, Clock } from '@element-plus/icons-vue'
+import { useResumeStore } from '@stores/resume'
+import ResumeManagerDialog from '@components/common/ResumeManagerDialog.vue'
+import VersionHistoryDialog from '@components/common/VersionHistoryDialog.vue'
 
+const resumeStore = useResumeStore()
 const isDrawerVisible = ref(false)
+const showResumeManager = ref(false)
+const showVersionHistory = ref(false)
 
 const navLinks = [
   { path: '/', label: '编辑器' },
+  { path: '/jd-match', label: 'JD匹配' },
   { path: '/templates', label: '模板中心' },
   { path: '/settings', label: '设置' },
   { path: '/about', label: '关于' }
 ]
+
+const openResumeManagerFromDrawer = () => {
+  isDrawerVisible.value = false
+  showResumeManager.value = true
+}
+
+const openVersionHistoryFromDrawer = () => {
+  isDrawerVisible.value = false
+  showVersionHistory.value = true
+}
+
+const handleOpenVersions = () => {
+  showResumeManager.value = false
+  showVersionHistory.value = true
+}
 </script>
 
 <style scoped>
@@ -119,6 +174,33 @@ const navLinks = [
 .main-nav {
   display: flex;
   gap: 24px;
+}
+
+.header-resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 16px;
+}
+
+.resume-manager-btn {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
 }
 
 .nav-link {
@@ -170,6 +252,10 @@ const navLinks = [
   }
 
   .main-nav {
+    display: none;
+  }
+
+  .header-resume-actions {
     display: none;
   }
 

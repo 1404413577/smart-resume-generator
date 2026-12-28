@@ -69,7 +69,9 @@ describe('resume templates', () => {
       'CompactTemplate.vue',
       'ExecutiveTemplate.vue',
       'AcademicTemplate.vue',
-      'AtsCleanTemplate.vue'
+      'AtsCleanTemplate.vue',
+      'EditorialTemplate.vue',
+      'TechGridTemplate.vue'
     ]
 
     for (const file of wrapperFiles) {

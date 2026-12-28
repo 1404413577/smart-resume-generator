@@ -10,6 +10,7 @@ const SettingsView = () => import('../views/SettingsView.vue')
 const AboutView = () => import('../views/AboutView.vue')
 const NotFoundView = () => import('../views/NotFoundView.vue')
 const DesignView = () => import('../views/DesignView.vue')
+const JDMatchView = () => import('../views/JDMatchView.vue')
 
 const routes = [
   {
@@ -42,6 +43,17 @@ const routes = [
       title: 'AI助手',
       description: '基于AI大模型的智能简历生成助手，自动润色经历描述，匹配职位要求。',
       keywords: 'AI简历润色,AI智能写简历,职位JD匹配分析,工作经历代写',
+      requiresResume: false
+    }
+  },
+  {
+    path: '/jd-match',
+    name: 'JDMatch',
+    component: JDMatchView,
+    meta: {
+      title: 'JD匹配与ATS检查',
+      description: '粘贴岗位描述，分析简历关键词覆盖率和 ATS 友好度，给出针对性修改建议。',
+      keywords: 'JD匹配,ATS检查,简历关键词,岗位匹配度,简历优化',
       requiresResume: false
     }
   },

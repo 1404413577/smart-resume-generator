@@ -115,64 +115,24 @@ const templateProfiles = {
     summary: '经历丰富，擅长在有限篇幅内呈现核心项目、技术栈与量化成果。',
     photoPosition: 'left'
   },
-  sidebar: {
-    targetPosition: '产品经理',
-    summary: '关注业务目标、用户反馈和跨团队协作，擅长推动复杂需求落地。',
-    photoPosition: 'right'
-  },
   executive: {
     targetPosition: '业务总监',
     summary: '具备团队管理和经营分析经验，强调战略拆解、结果负责和组织协同。',
     photoPosition: 'left'
-  },
-  creative: {
-    targetPosition: '品牌设计师',
-    summary: '擅长品牌视觉、内容表达和跨媒介设计，注重审美一致性与传播效率。',
-    photoPosition: 'right'
   },
   academic: {
     targetPosition: '研究助理',
     summary: '具备研究写作、数据整理和项目协作经验，关注论证严谨性与材料完整度。',
     photoPosition: 'center'
   },
-  technical: {
-    targetPosition: '全栈工程师',
-    summary: '熟悉前后端工程实践，重视架构演进、性能优化和可维护交付。',
-    photoPosition: 'left'
-  },
   'ats-clean': {
     targetPosition: '财务专员',
     summary: '黑白简洁结构，突出基础信息、经历和技能，适合系统筛选与正式投递。',
     photoPosition: 'left'
   },
-  'project-ledger': {
-    targetPosition: '平台工程师',
-    summary: '项目和成果优先，突出技术方案、交付结果和关键指标。',
-    photoPosition: 'left'
-  },
   timeline: {
     targetPosition: '项目经理',
     summary: '以时间线梳理职业路径，突出关键节点、项目推进和可验证成果。',
-    photoPosition: 'right'
-  },
-  metro: {
-    targetPosition: '运营负责人',
-    summary: '强调稳定交付、团队协作和业务结果，适合成熟职场候选人。',
-    photoPosition: 'left'
-  },
-  editorial: {
-    targetPosition: '品牌策略顾问',
-    summary: '用更强的叙事排版组织项目、经历和成果，适合展示复杂背景与作品脉络。',
-    photoPosition: 'right'
-  },
-  flow: {
-    targetPosition: '增长产品经理',
-    summary: '线性结构清晰，适合在自由样式控制下平衡阅读效率和专业质感。',
-    photoPosition: 'left'
-  },
-  portfolio: {
-    targetPosition: '视觉设计师',
-    summary: '突出项目模块、技能标签和成果表达，适合创意与作品导向岗位。',
     photoPosition: 'right'
   },
   'portrait-column': {

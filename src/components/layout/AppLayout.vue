@@ -58,15 +58,12 @@
       </router-view>
     </main>
 
-    <!-- 全局组件 -->
-    <DynamicStyles />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { Document, Menu } from '@element-plus/icons-vue'
-import DynamicStyles from '@components/common/DynamicStyles.vue'
 
 const isDrawerVisible = ref(false)
 

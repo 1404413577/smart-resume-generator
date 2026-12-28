@@ -130,44 +130,24 @@
             <el-button @click="handleExportPDF" type="primary" size="small" :icon="Printer" :loading="isExporting">
               导出PDF
             </el-button>
-            <el-dropdown trigger="click" split-button type="default" size="small" @click="handleExportWord" v-if="!isMobile">
+            <el-button @click="handleExportWord" size="small" :icon="Document" :loading="isExportingWord">
               导出Word
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="showTemplateUploader = true">模板导出</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            <el-button @click="handleExportWord" size="small" :icon="Document" :loading="isExportingWord" v-else>
-              Word
             </el-button>
           </div>
         </div>
         <div class="preview-content">
-          <!-- 多页预览控制 -->
-          <MultiPagePreviewControls
-            v-if="currentPageManager"
-            :page-manager="currentPageManager"
-            :current-page="currentPreviewPage"
-            :show-all-pages="showAllPages"
-            @page-changed="handlePageChanged"
-            @view-mode-changed="handleViewModeChanged"
-            @apply-suggested-paging="handleApplySuggestedPaging"
-          />
 
           <div class="preview-wrapper">
             <!-- 使用真实尺寸实现 WYSIWYG，缩放只用于视觉显示 -->
             <div class="preview-container" :style="getPreviewContainerStyle">
               <div id="resume-preview">
                 <component
-                  v-if="currentTemplateComponent"
-                  :key="previewRenderKey"
                   :is="currentTemplateComponent"
+                  :key="previewRenderKey"
                   :resume-data="resumeStore.resumeData"
                   :template-id="resumeStore.selectedTemplate"
                   :page-settings="resumeStore.globalSettings?.pageSettings"
                 />
-                <ResumePreview v-else :key="previewRenderKey" :scale="1" />
               </div>
             </div>
           </div>
@@ -196,25 +176,12 @@
         @order-changed="handleSectionOrderChanged"
       />
 
-      <!-- 模板上传对话框 -->
-      <el-dialog
-        v-model="showTemplateUploader"
-        title="Word模板导出"
-        width="800px"
-        :close-on-click-modal="false"
-      >
-        <TemplateUploader
-          @export-success="handleTemplateExportSuccess"
-          @export-error="handleTemplateExportError"
-        />
-      </el-dialog>
-
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, shallowRef, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -233,16 +200,13 @@ import {
   MagicStick
 } from '@element-plus/icons-vue'
 import { useResumeStore } from '@stores/resume'
-import { createMultiPageManager } from '@/utils/multipage/pageManager'
 import { useGlobalStyles } from '@/composables/useGlobalStyles'
 import { useResumeExport } from '@/composables/useResumeExport'
 import { Edit, View, MagicStick as AIMagic } from '@element-plus/icons-vue'
 import { useWindowSize } from '@vueuse/core'
 
 // 组件导入
-import TemplateUploader from '@components/word/TemplateUploader.vue'
 import SectionSortDialog from '@components/resume/SectionSortDialog.vue'
-import ResumePreview from '@components/resume/ResumePreview.vue'
 import { getTemplate } from '@templates'
 
 // 编辑器组件导入
@@ -275,21 +239,10 @@ const previewRenderKey = computed(() => {
   ].join(':')
 })
 
-// 当前页面管理器
-const currentPageManager = computed(() => {
-  const template = getTemplate(resumeStore.selectedTemplate)
-  if (template?.isMultiPage && resumeStore.globalSettings?.pageSettings) {
-    return createMultiPageManager(resumeStore.resumeData, resumeStore.globalSettings.pageSettings)
-  }
-  return null
-})
-
 // 响应式数据
 const activeModule = ref('personalInfo')
 const previewScale = ref(0.8)
 const showSectionSort = ref(false)
-const currentPreviewPage = ref(1)
-const showAllPages = ref(false)
 
 // 响应式设计相关
 const { width: windowWidth } = useWindowSize()
@@ -302,7 +255,7 @@ const expandedSections = ref({
 })
 
 // 填写建议
-const resumeSuggestions = ref([
+const resumeSuggestions = shallowRef([
   {
     id: 1,
     title: '完善个人信息',
@@ -465,48 +418,16 @@ const getPreviewContainerStyle = computed(() => {
   }
 })
 
-const showTemplateUploader = ref(false)
 const {
   isExporting,
   isExportingWord,
   exportPDF: handleExportPDF,
   exportWord: handleExportWord
-} = useResumeExport(resumeStore, currentPageManager)
-
-const handleTemplateExportSuccess = (result) => {
-  showTemplateUploader.value = false
-  ElMessage.success(`模板导出成功：${result.filename}`)
-}
-
-const handleTemplateExportError = (error) => {
-  console.error('模板导出错误:', error)
-  ElMessage.error('模板导出失败，请检查模板格式')
-}
+} = useResumeExport(resumeStore)
 
 const handleResumeGenerated = (resumeData) => {
   ElMessage.success('简历已更新，您可以继续编辑和完善！')
   activeModule.value = 'personalInfo'
-}
-
-// 多页预览控制事件处理
-const handlePageChanged = (pageNumber) => {
-  currentPreviewPage.value = pageNumber
-}
-
-const handleViewModeChanged = (showAll) => {
-  showAllPages.value = showAll
-}
-
-const handleApplySuggestedPaging = (analysis) => {
-  if (analysis && analysis.suggestedPages) {
-    resumeStore.updateGlobalSettings({
-      pageSettings: {
-        ...resumeStore.globalSettings?.pageSettings,
-        pageCount: analysis.suggestedPages
-      }
-    })
-    ElMessage.success(`已应用${analysis.suggestedPages}页布局建议`)
-  }
 }
 
 const handleSuggestion = (suggestion) => {

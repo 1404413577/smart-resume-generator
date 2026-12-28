@@ -1,25 +1,17 @@
 #!/usr/bin/env node
 
 import fs from 'fs'
-import path from 'path'
 import { validateTemplateRegistrySources } from '../src/templates/validators/validateTemplateRegistry.js'
 
 const registryPath = 'src/templates/index.js'
 const categoriesPath = 'src/templates/templateCategories.js'
-const variantsPath = 'src/templates/templateVariants.js'
-const unifiedTemplatePath = 'src/templates/components/UnifiedResumeTemplate.vue'
 
 const registrySource = fs.readFileSync(registryPath, 'utf8')
 const categoriesSource = fs.readFileSync(categoriesPath, 'utf8')
-const variantsSource = fs.readFileSync(variantsPath, 'utf8')
-const unifiedTemplateSource = fs.readFileSync(unifiedTemplatePath, 'utf8')
 
 const result = validateTemplateRegistrySources({
   registrySource,
-  categoriesSource,
-  variantsSource,
-  unifiedTemplateSource,
-  previewExists: (preview) => fs.existsSync(path.join('public', preview.replace(/^\//, '')))
+  categoriesSource
 })
 
 for (const warning of result.warnings) {

@@ -223,16 +223,10 @@ function getPreviewTheme(templateId) {
     modern: { primary: '#1f2937', secondary: '#4b5563', accent: '#2563eb', border: '#cbd5e1' },
     classic: { primary: '#111827', secondary: '#374151', accent: '#111827', border: '#9ca3af' },
     compact: { primary: '#0f172a', secondary: '#334155', accent: '#64748b', border: '#cbd5e1' },
-    sidebar: { primary: '#334155', secondary: '#475569', accent: '#0f766e', bg: '#f8fafc', border: '#cbd5e1' },
     executive: { primary: '#111827', secondary: '#374151', accent: '#b45309', border: '#d1d5db' },
-    creative: { primary: '#581c87', secondary: '#6b21a8', accent: '#c026d3', border: '#e9d5ff' },
     academic: { primary: '#1f2937', secondary: '#4b5563', accent: '#6b7280', border: '#9ca3af' },
-    technical: { primary: '#0f172a', secondary: '#334155', accent: '#0284c7', border: '#bae6fd' },
     'ats-clean': { primary: '#111111', secondary: '#333333', accent: '#111111', border: '#111111' },
-    'project-ledger': { primary: '#0f172a', secondary: '#1e3a8a', accent: '#0369a1', border: '#94a3b8' },
-    timeline: { primary: '#8b1e3f', secondary: '#334155', accent: '#8b1e3f', border: '#c9c2bc' },
-    flow: { primary: '#1f2937', secondary: '#475569', accent: '#0f766e', border: '#cbd5e1' },
-    portfolio: { primary: '#4c1d95', secondary: '#6d28d9', accent: '#be123c', border: '#ddd6fe' }
+    timeline: { primary: '#8b1e3f', secondary: '#334155', accent: '#8b1e3f', border: '#c9c2bc' }
   }
 
   return themes[templateId] || {}

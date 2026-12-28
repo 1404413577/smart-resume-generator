@@ -2,11 +2,9 @@
  * Unified AI service for resume generation.
  *
  * The UI calls the high-level functions exported from this module. The actual
- * engine can be OpenAI-compatible chat completions, Ollama, Gemini, or an
- * optional browser-local model service.
+ * engine can be OpenAI-compatible chat completions or Gemini.
  */
 
-import { localAiService } from './localAi'
 import { safeJsonParse } from './json'
 import { normalizeResumeData } from '@/domain/resumeNormalizer'
 
@@ -21,11 +19,6 @@ export const DEFAULT_AI_SETTINGS = {
   geminiApiKey: import.meta.env.VITE_GEMINI_API_KEY || '',
   geminiBaseUrl: import.meta.env.VITE_GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta',
   geminiModel: import.meta.env.VITE_GEMINI_MODEL || 'gemini-1.5-flash',
-  ollamaBaseUrl: import.meta.env.VITE_OLLAMA_BASE_URL || 'http://localhost:11434',
-  ollamaModel: import.meta.env.VITE_OLLAMA_MODEL || 'llama3.1',
-  localAiType: 'gpu',
-  localModelId: 'SmolLM2-135M-Instruct-q0f32-MLC',
-  localCpuModelId: 'Xenova/Qwen1.5-0.5B-Chat'
 }
 
 // 请求频率限制
@@ -121,25 +114,6 @@ export class AIService {
     const settings = getAiSettings()
     const aiEngine = settings.aiEngine || DEFAULT_AI_SETTINGS.aiEngine
 
-    if (aiEngine === 'ollama') {
-      return {
-        aiEngine,
-        baseUrl: normalizeBaseUrl(settings.ollamaBaseUrl, DEFAULT_AI_SETTINGS.ollamaBaseUrl),
-        model: settings.ollamaModel || DEFAULT_AI_SETTINGS.ollamaModel
-      }
-    }
-
-    if (aiEngine === 'local') {
-      const localAiType = settings.localAiType || DEFAULT_AI_SETTINGS.localAiType
-      return {
-        aiEngine,
-        localAiType,
-        localModelId: localAiType === 'gpu'
-          ? settings.localModelId || DEFAULT_AI_SETTINGS.localModelId
-          : settings.localCpuModelId || DEFAULT_AI_SETTINGS.localCpuModelId
-      }
-    }
-
     if (aiEngine === 'gemini') {
       return {
         aiEngine,
@@ -159,21 +133,6 @@ export class AIService {
 
   static async chatCompletion(messages, onChunk = null, onProgress = null, options = {}) {
     const configs = this.getConfigs()
-
-    if (configs.aiEngine === 'ollama') {
-      return this.ollamaChatCompletion(configs, messages, onChunk, options)
-    }
-
-    if (configs.aiEngine === 'local') {
-      return localAiService.chatCompletion(
-        configs.localModelId,
-        configs.localAiType,
-        messages,
-        onChunk,
-        onProgress,
-        options
-      )
-    }
 
     if (configs.aiEngine === 'gemini') {
       return this.geminiChatCompletion(configs, messages, onChunk, options)
@@ -331,72 +290,6 @@ export class AIService {
     }
 
     return fullText
-  }
-
-  static async ollamaChatCompletion(configs, messages, onChunk, options = {}) {
-    const model = options.model || configs.model
-    if (!model) throw new Error('请先选择 Ollama 模型')
-
-    await throttleRequest()
-    const { signal, clear } = options.signal
-      ? { signal: options.signal, clear: () => {} }
-      : createTimeoutSignal(options.timeoutMs)
-
-    try {
-      const response = await fetch(`${configs.baseUrl}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          messages,
-          stream: !!onChunk,
-          options: {
-            ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
-            ...(options.maxTokens !== undefined ? { num_predict: options.maxTokens } : {})
-          }
-        }),
-        signal
-      })
-
-      if (!response.ok) {
-        throw new Error(`Ollama 请求失败: ${response.status}`)
-      }
-
-      if (!onChunk) {
-        const data = await response.json()
-        return data.message?.content || ''
-      }
-
-      const reader = response.body.getReader()
-      const decoder = new TextDecoder('utf-8')
-      let fullText = ''
-      let buffer = ''
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop() || ''
-
-        for (const line of lines) {
-          if (!line.trim()) continue
-          try {
-            const parsed = JSON.parse(line)
-            const delta = parsed.message?.content || ''
-            fullText += delta
-            if (delta) onChunk(delta, fullText)
-          } catch (error) {
-            console.warn('Ollama NDJSON 解析异常', error)
-          }
-        }
-      }
-
-      return fullText
-    } finally {
-      clear()
-    }
   }
 
   static async generateSummary(content, onChunk = null) {
@@ -873,16 +766,6 @@ function generateResumeFromTemplate(options, template) {
 export async function checkAPIAvailability() {
   try {
     const configs = AIService.getConfigs()
-    if (
-      configs.aiEngine === 'local' &&
-      !localAiService.isModelReady(configs.localModelId, configs.localAiType)
-    ) {
-      return {
-        ok: false,
-        message: '请先点击“下载并加载模型”，完成后再测试浏览器本地模型。'
-      }
-    }
-
     await AIService.chatCompletion(
       [{ role: 'user', content: '请直接回复 OK，不要解释。' }],
       null,

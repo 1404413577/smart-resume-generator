@@ -20,7 +20,7 @@ const generateId = () => {
   return `${Date.now().toString(36)}-${(++_idCounter).toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-const TEMPLATE_IDS = ['modern', 'classic', 'compact', 'sidebar', 'executive', 'creative', 'academic', 'technical', 'ats-clean', 'project-ledger', 'timeline', 'metro', 'editorial', 'flow', 'portfolio', 'portrait-column']
+const TEMPLATE_IDS = ['modern', 'classic', 'compact', 'executive', 'academic', 'ats-clean', 'timeline', 'portrait-column']
 const normalizeTemplateId = (templateId) => TEMPLATE_IDS.includes(templateId) ? templateId : 'modern'
 
 export const useResumeStore = defineStore('resume', () => {
@@ -106,38 +106,9 @@ export const useResumeStore = defineStore('resume', () => {
         headings: 'left',   // 标题对齐
         content: 'left',    // 内容对齐
         contact: 'right'    // 联系方式对齐
-      },
-      columns: {
-        enabled: false,     // 是否启用多列布局
-        count: 2,          // 列数
-        gap: 20,           // 列间距
-        distribution: 'auto' // 'auto' | 'manual'
       }
     },
 
-    // 装饰元素设置
-    decoration: {
-      borders: {
-        enabled: true,
-        style: 'solid',     // 'solid' | 'dashed' | 'dotted'
-        width: 1,
-        color: 'auto',      // 'auto' | 自定义颜色
-        radius: 4
-      },
-      dividers: {
-        enabled: true,
-        style: 'line',      // 'line' | 'dots' | 'custom'
-        thickness: 1,
-        color: 'auto',
-        margin: 8
-      },
-      icons: {
-        enabled: true,
-        style: 'emoji',     // 'emoji' | 'custom'
-        size: 16,
-        color: 'auto'
-      }
-    },
     // 页面设置
     pageSettings: {
       pageCount: 1,           // 页数限制 1-3
@@ -246,46 +217,6 @@ export const useResumeStore = defineStore('resume', () => {
     }
   })
 
-  // 主题预设
-  const themePresets = ref({
-    professional: {
-      primary: '#2c3e50',
-      primaryLight: '#34495e',
-      primaryDark: '#1a252f',
-      secondary: '#3498db',
-      accent: '#e74c3c',
-      textPrimary: '#2c3e50',
-      textSecondary: '#7f8c8d',
-      background: '#ffffff',
-      backgroundSecondary: '#ecf0f1',
-      border: '#bdc3c7'
-    },
-    creative: {
-      primary: '#e74c3c',
-      primaryLight: '#ec7063',
-      primaryDark: '#c0392b',
-      secondary: '#f39c12',
-      accent: '#9b59b6',
-      textPrimary: '#2c3e50',
-      textSecondary: '#7f8c8d',
-      background: '#ffffff',
-      backgroundSecondary: '#fdf2e9',
-      border: '#f4d03f'
-    },
-    minimal: {
-      primary: '#34495e',
-      primaryLight: '#5d6d7e',
-      primaryDark: '#2c3e50',
-      secondary: '#95a5a6',
-      accent: '#3498db',
-      textPrimary: '#2c3e50',
-      textSecondary: '#7f8c8d',
-      background: '#ffffff',
-      backgroundSecondary: '#f8f9fa',
-      border: '#dee2e6'
-    }
-  })
-
   // 计算属性
   const hasResumeData = computed(() => {
     return !!(resumeData.value.personalInfo.name || resumeData.value.summary)
@@ -300,50 +231,6 @@ export const useResumeStore = defineStore('resume', () => {
       workExperience.length > 0 &&
       education.length > 0
     )
-  })
-
-  // 当前主题颜色
-  const currentThemeColors = computed(() => {
-    const preset = globalSettings.value.theme.preset
-    if (preset === 'custom') {
-      return globalSettings.value.theme
-    }
-    return { ...globalSettings.value.theme, ...themePresets.value[preset] }
-  })
-
-  // 动态CSS变量
-  const cssVariables = computed(() => {
-    const theme = currentThemeColors.value
-    const typography = globalSettings.value.typography
-    const spacing = globalSettings.value.spacing
-
-    return {
-      '--theme-primary': theme.primary,
-      '--theme-primary-light': theme.primaryLight,
-      '--theme-primary-dark': theme.primaryDark,
-      '--theme-secondary': theme.secondary,
-      '--theme-accent': theme.accent,
-      '--theme-text-primary': theme.textPrimary,
-      '--theme-text-secondary': theme.textSecondary,
-      '--theme-background': theme.background,
-      '--theme-background-secondary': theme.backgroundSecondary,
-      '--theme-border': theme.border,
-
-      '--font-size-base': `${typography.baseFontSize}px`,
-      '--font-size-title': `${typography.titleFontSize}px`,
-      '--font-size-subtitle': `${typography.subtitleFontSize}px`,
-      '--font-family': typography.fontFamily,
-      '--line-height': spacing.lineHeight,
-
-      '--spacing-page-margin-top': `${spacing.pageMargin.top}px`,
-      '--spacing-page-margin-right': `${spacing.pageMargin.right}px`,
-      '--spacing-page-margin-bottom': `${spacing.pageMargin.bottom}px`,
-      '--spacing-page-margin-left': `${spacing.pageMargin.left}px`,
-      '--spacing-module': `${spacing.moduleSpacing}px`,
-      '--spacing-section': `${spacing.sectionSpacing}px`,
-      '--spacing-item': `${spacing.itemSpacing}px`,
-      '--spacing-paragraph': `${spacing.paragraphSpacing}px`
-    }
   })
 
   // 个人信息操作
@@ -954,32 +841,6 @@ export const useResumeStore = defineStore('resume', () => {
     }))
   })
 
-  // 主题相关操作
-  const applyThemePreset = (presetName) => {
-    if (themePresets.value[presetName]) {
-      // 应用预设的颜色值
-      globalSettings.value.theme = {
-        ...globalSettings.value.theme,
-        ...themePresets.value[presetName],
-        preset: presetName
-      }
-      saveToLocalStorage()
-    }
-  }
-
-  const updateThemeColor = (colorKey, colorValue) => {
-    globalSettings.value.theme[colorKey] = colorValue
-    if (globalSettings.value.theme.preset !== 'custom') {
-      globalSettings.value.theme.preset = 'custom'
-    }
-    saveToLocalStorage()
-  }
-
-  const resetTheme = () => {
-    // 重置为professional主题预设
-    applyThemePreset('professional')
-  }
-
   // 章节配置操作
   const updateSectionConfigAdvanced = (sectionKey, config) => {
     if (sectionConfig.value[sectionKey]) {
@@ -1096,13 +957,10 @@ export const useResumeStore = defineStore('resume', () => {
     sectionOrder,
     sectionConfig,
     globalSettings,
-    themePresets,
 
     // 计算属性
     hasResumeData,
     isResumeComplete,
-    currentThemeColors,
-    cssVariables,
     getOrderedSections,
 
     // 方法
@@ -1163,11 +1021,6 @@ export const useResumeStore = defineStore('resume', () => {
     updateCustomModuleData,
     getCustomModuleData,
     initializeCustomModuleData,
-
-    // 主题相关操作
-    applyThemePreset,
-    updateThemeColor,
-    resetTheme,
 
     // 高级章节配置操作
     updateSectionConfigAdvanced,

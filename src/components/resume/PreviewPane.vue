@@ -13,9 +13,23 @@
         </div>
       </div>
       <div class="preview-actions">
-        <el-button v-if="!isMobile" @click="$emit('section-sort')" size="small" :icon="Sort">
-          章节排序
-        </el-button>
+        <el-tooltip
+          v-if="!isMobile"
+          :disabled="!isFixedLayout"
+          content="当前模板为固定排版，章节顺序由模板决定"
+          placement="top"
+        >
+          <span>
+            <el-button
+              @click="$emit('section-sort')"
+              size="small"
+              :icon="Sort"
+              :disabled="isFixedLayout"
+            >
+              章节排序
+            </el-button>
+          </span>
+        </el-tooltip>
         <el-button @click="$emit('export-pdf')" type="primary" size="small" :icon="Printer" :loading="isExporting">
           导出PDF
         </el-button>
@@ -64,6 +78,8 @@ const currentTemplateComponent = computed(() => {
   const template = getTemplate(resumeStore.selectedTemplate)
   return template?.component || null
 })
+
+const isFixedLayout = computed(() => Boolean(getTemplate(resumeStore.selectedTemplate)?.fixedLayout))
 
 const previewRenderKey = computed(() => {
   const personalInfo = resumeStore.resumeData.personalInfo || {}

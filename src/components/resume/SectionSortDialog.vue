@@ -7,15 +7,19 @@
     class="section-order-dialog"
   >
     <div class="section-order-content">
-      <div class="order-description">
+      <div class="order-description" :class="{ warning: isFixedLayout }">
         <el-icon><InfoFilled /></el-icon>
-        <span>拖拽下方章节来调整简历中的显示顺序</span>
+        <span v-if="isFixedLayout">
+          当前模板为固定排版，章节顺序由模板决定；切换到自由设计模板后可调整。
+        </span>
+        <span v-else>拖拽下方章节来调整简历中的显示顺序</span>
       </div>
 
       <div class="section-list">
         <draggable
           v-model="localSectionOrder"
-          item-key="id"
+          :item-key="(item) => item"
+          :disabled="isFixedLayout"
           handle=".drag-handle"
           ghost-class="ghost"
           chosen-class="chosen"
@@ -53,14 +57,14 @@
                 <el-button
                   size="small"
                   :icon="ArrowUp"
-                  :disabled="index === 0"
+                  :disabled="isFixedLayout || index === 0"
                   @click="moveUp(index)"
                   circle
                 />
                 <el-button
                   size="small"
                   :icon="ArrowDown"
-                  :disabled="index === localSectionOrder.length - 1"
+                  :disabled="isFixedLayout || index === localSectionOrder.length - 1"
                   @click="moveDown(index)"
                   circle
                 />
@@ -89,14 +93,14 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="resetOrder" :icon="RefreshLeft">
+        <el-button @click="resetOrder" :icon="RefreshLeft" :disabled="isFixedLayout">
           重置默认
         </el-button>
         <div class="footer-actions">
           <el-button @click="handleClose">
             取消
           </el-button>
-          <el-button type="primary" @click="saveOrder" :icon="Check">
+          <el-button type="primary" @click="saveOrder" :icon="Check" :disabled="isFixedLayout">
             保存排序
           </el-button>
         </div>
@@ -120,6 +124,7 @@ import {
 } from '@element-plus/icons-vue'
 import draggable from 'vuedraggable'
 import { useResumeStore } from '@stores/resume'
+import { getTemplate } from '@templates'
 import { DEFAULT_SECTION_ORDER } from '@/domain/resumeSchema'
 
 const props = defineProps({
@@ -141,6 +146,7 @@ const visible = computed({
 
 const localSectionOrder = ref([])
 const isDragging = ref(false)
+const isFixedLayout = computed(() => Boolean(getTemplate(resumeStore.selectedTemplate)?.fixedLayout))
 
 // 初始化本地排序数据
 watch(visible, (newVisible) => {
@@ -182,6 +188,7 @@ const onDragEnd = () => {
 }
 
 const moveUp = (index) => {
+  if (isFixedLayout.value) return
   if (index > 0) {
     const newOrder = [...localSectionOrder.value]
     const temp = newOrder[index]
@@ -192,6 +199,7 @@ const moveUp = (index) => {
 }
 
 const moveDown = (index) => {
+  if (isFixedLayout.value) return
   if (index < localSectionOrder.value.length - 1) {
     const newOrder = [...localSectionOrder.value]
     const temp = newOrder[index]
@@ -202,11 +210,16 @@ const moveDown = (index) => {
 }
 
 const resetOrder = () => {
+  if (isFixedLayout.value) return
   localSectionOrder.value = [...DEFAULT_SECTION_ORDER]
   ElMessage.success('已重置为默认排序')
 }
 
 const saveOrder = () => {
+  if (isFixedLayout.value) {
+    ElMessage.warning('当前模板为固定排版，章节顺序由模板决定')
+    return
+  }
   resumeStore.updateSectionOrder(localSectionOrder.value)
   emit('order-changed', localSectionOrder.value)
   ElMessage.success('章节排序已保存')
@@ -234,6 +247,12 @@ const handleClose = () => {
   margin-bottom: 20px;
   font-size: 14px;
   color: #0369a1;
+}
+
+.order-description.warning {
+  background: #fdf6ec;
+  border-color: #faecd8;
+  color: #7a4b12;
 }
 
 .section-list {

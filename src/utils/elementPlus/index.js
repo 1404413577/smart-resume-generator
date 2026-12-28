@@ -24,7 +24,8 @@ import {
   ElIcon,
   ElTag,
   ElUpload,
-  ElDrawer
+  ElDrawer,
+  ElTooltip
 } from 'element-plus'
 
 // 按需加载的 Element Plus 组件
@@ -51,7 +52,8 @@ export const ELEMENT_COMPONENTS = [
   ElIcon,
   ElTag,
   ElUpload,
-  ElDrawer
+  ElDrawer,
+  ElTooltip
 ]
 
 /**

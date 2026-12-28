@@ -61,14 +61,6 @@ export default defineConfig({
       '@stores': resolve(__dirname, 'src/stores')
     }
   },
-  css: {
-    modules: {
-      // 生产环境混淆类名，开发环境保留语义
-      generateScopedName: process.env.NODE_ENV === 'production'
-        ? '_[hash:base64:6]'
-        : '[name]__[local]__[hash:base64:4]'
-    }
-  },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

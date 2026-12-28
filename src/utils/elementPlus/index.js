@@ -2,9 +2,6 @@
 // Element Plus 按需加载配置
 
 import {
-  ElMessage,
-  ElMessageBox,
-  ElNotification,
   ElDialog,
   ElButton,
   ElButtonGroup,
@@ -19,36 +16,19 @@ import {
   ElInput,
   ElSelect,
   ElOption,
-  ElCard,
-  ElTable,
-  ElTableColumn,
-  ElPagination,
   ElCheckbox,
-  ElRadio,
   ElSwitch,
   ElSlider,
   ElDatePicker,
   ElColorPicker,
-  ElDropdown,
-  ElMenu,
-  ElSubMenu,
-  ElMenuItem,
-  ElTabs,
-  ElTabPane,
-  ElTree,
   ElIcon,
   ElTag,
-  ElBadge,
-  ElAlert,
   ElUpload,
   ElDrawer
 } from 'element-plus'
 
 // 按需加载的 Element Plus 组件
 export const ELEMENT_COMPONENTS = [
-  ElMessage,
-  ElMessageBox,
-  ElNotification,
   ElDialog,
   ElButton,
   ElButtonGroup,
@@ -63,27 +43,13 @@ export const ELEMENT_COMPONENTS = [
   ElInput,
   ElSelect,
   ElOption,
-  ElCard,
-  ElTable,
-  ElTableColumn,
-  ElPagination,
   ElCheckbox,
-  ElRadio,
   ElSwitch,
   ElSlider,
   ElDatePicker,
   ElColorPicker,
-  ElDropdown,
-  ElMenu,
-  ElSubMenu,
-  ElMenuItem,
-  ElTabs,
-  ElTabPane,
-  ElTree,
   ElIcon,
   ElTag,
-  ElBadge,
-  ElAlert,
   ElUpload,
   ElDrawer
 ]
@@ -99,6 +65,3 @@ export function registerElementComponents(app) {
     }
   })
 }
-
-// 导出常用的消息和对话框方法
-export { ElMessage, ElMessageBox, ElNotification }

@@ -32,6 +32,7 @@
 - `resumeStore` 持久化收敛为 IndexedDB 单写，localStorage 仅用于旧数据迁移与写入失败兜底；自动保存开关与间隔真正生效，页面隐藏/卸载时立即落盘；清理未使用的 store 状态与方法。
 - 抽取 `src/templates/templateHelpers.js`，三个完整模板共用 CSS 变量计算与格式化逻辑；`TemplatePreview` 复用 `src/data.js` 示例数据。
 - 新增 `resumeStore` 测试（加载、迁移、自动保存、应用 AI 章节、兜底）与模板渲染/样式回归测试。
+- 清理未使用的 Element Plus 组件与全局图标注册，删除死文件 `responsive.css` 和失效的 Vite CSS Modules 配置；设置页新增简历 JSON 导出/导入备份，About 页同步最新实现说明。
 
 ## 下一步（Phase 4：产品能力）
 

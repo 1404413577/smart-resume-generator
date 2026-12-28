@@ -35,9 +35,8 @@ check('vite.config.js', fs.existsSync('vite.config.js'), 'vite.config.js 文件�
 check('vercel.json', fs.existsSync('vercel.json'), 'vercel.json 文件不存在')
 check('index.html', fs.existsSync('index.html'), 'index.html 文件不存在')
 
-// 2. 检查环境变量文件
-check('.env.production', fs.existsSync('.env.production'), '.env.production 文件不存在')
-check('.env.development', fs.existsSync('.env.development'), '.env.development 文件不存在')
+// 2. 检查环境变量示例文件
+check('.env.example', fs.existsSync('.env.example'), '.env.example 文件不存在')
 
 // 3. 检查构建目录
 const distExists = fs.existsSync('dist')
@@ -99,6 +98,6 @@ if (hasErrors) {
   console.log('\n🚀 建议的部署步骤:')
   console.log('1. git add .')
   console.log('2. git commit -m "ready for deployment"')
-  console.log('3. git push github master')
+  console.log('3. git push origin master')
   console.log('4. 在 Vercel 中导入项目或触发重新部署')
 }

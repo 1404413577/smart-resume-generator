@@ -51,10 +51,10 @@
               简历内容保存在当前浏览器环境中。清理浏览器站点数据、切换设备或更换浏览器后，本地数据可能无法恢复。
             </div>
             <ul class="check-list">
-              <li>简历内容使用 IndexedDB/localStorage 持久化。</li>
+              <li>简历内容使用 IndexedDB 持久化，localStorage 仅用于旧数据迁移和写入失败兜底。</li>
               <li>AI API Key 和接口配置保存在当前浏览器本地。</li>
               <li>使用在线 AI 接口时，请求内容会发送到用户配置的服务地址。</li>
-              <li>使用 Ollama 或浏览器本地模型时，数据处理位置取决于本地运行环境。</li>
+              <li>使用 Ollama 等本地服务时，数据处理位置取决于本地运行环境。</li>
               <li>第三方字体、依赖、接口、模型和商标说明见项目根目录 THIRD_PARTY_NOTICES.md。</li>
             </ul>
           </section>
@@ -84,7 +84,7 @@
                   <li>结构化编辑与实时预览</li>
                   <li>模板中心与设计样式调整</li>
                   <li>PDF/Word 导出主路径</li>
-                  <li>可配置 AI 内容生成和润色</li>
+                  <li>可配置 AI 对话助手与章节内容应用</li>
                 </ul>
               </div>
               <div>
@@ -119,8 +119,9 @@ import {
   DataLine,
   MagicStick
 } from '@element-plus/icons-vue'
+import pkg from '../../package.json'
 
-const version = ref('2.0.0')
+const version = ref(pkg.version)
 
 const features = [
   {
@@ -130,7 +131,7 @@ const features = [
   },
   {
     title: '模板系统',
-    description: '通过统一模板和 variant 配置复用渲染逻辑，减少新增模板时的重复代码。',
+    description: '通过 BaseResumeTemplate 与共享模板辅助函数复用渲染逻辑，薄壳模板只维护自己的样式。',
     icon: Grid
   },
   {
@@ -140,12 +141,12 @@ const features = [
   },
   {
     title: '本地保存',
-    description: '默认在浏览器本地保存简历和设置，不要求用户接入后端服务。',
+    description: '默认在浏览器 IndexedDB 中保存简历和设置，支持导出/导入简历 JSON 备份，不要求用户接入后端服务。',
     icon: DataLine
   },
   {
     title: 'AI 辅助',
-    description: '支持用户自选 AI 接口、本地服务和浏览器本地模型；相关品牌与模型归其权利人所有。',
+    description: '支持用户自选 OpenAI 兼容接口或 Gemini，对话式生成内容并可应用到简历章节；相关品牌与模型归其权利人所有。',
     icon: MagicStick
   }
 ]
@@ -155,7 +156,7 @@ const stack = [
   { group: '状态', name: 'Pinia', description: '简历数据、模板和全局设置管理' },
   { group: 'UI', name: 'Element Plus', description: '表单、按钮、弹窗和基础交互组件' },
   { group: '存储', name: 'Dexie / IndexedDB', description: '浏览器本地简历数据持久化' },
-  { group: '导出', name: 'jsPDF / docx', description: '生成 PDF 和 Word 文件' },
+  { group: '导出', name: '浏览器打印 / docx', description: '浏览器打印导出 PDF，docx 生成 Word 文件' },
   { group: 'AI', name: '可配置 AI 服务', description: '按用户配置调用内容生成服务，不默认附带第三方授权' }
 ]
 </script>

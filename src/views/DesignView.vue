@@ -80,7 +80,6 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useResumeStore } from '@stores/resume'
-import { useGlobalStyles } from '@/composables/useGlobalStyles'
 import { getTemplate } from '@templates'
 import { exportResumePdf } from '@/services/exportService'
 import { useWindowSize } from '@vueuse/core'
@@ -99,7 +98,6 @@ import StyleSettings from '@components/settings/StyleSettingsNew.vue'
 const router = useRouter()
 const resumeStore = useResumeStore()
 
-useGlobalStyles()
 
 const { width: windowWidth } = useWindowSize()
 const isMobile = computed(() => windowWidth.value <= 768)

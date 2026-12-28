@@ -75,7 +75,7 @@ src/
 │   ├── resume/          # 章节排序、各章节编辑器
 │   ├── settings/        # 设计工作室样式面板
 │   └── templates/       # 模板缩略图预览
-├── composables/         # useGlobalStyles（打印样式）、useResumeExport
+├── composables/         # useResumeExport、useResumeWorkspace
 ├── domain/              # 简历数据结构、归一化、校验
 ├── router/              # 路由与页面标题
 ├── services/            # 导出服务（PDF 打印 / Word）

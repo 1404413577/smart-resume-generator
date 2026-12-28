@@ -47,15 +47,13 @@ src/
 │   └── components/         # BaseResumeTemplate + 8 个模板组件
 ├── services/exportService.js
 ├── composables/
-│   ├── useGlobalStyles.js  # 注入随样式设置变化的打印样式
 │   ├── useResumeExport.js  # PDF / Word 导出状态与提示
 │   └── useResumeWorkspace.js # 首页模块配置、建议、缩放与移动端 tab 状态
 └── utils/
     ├── ai/                 # aiClient（引擎调用）、aiService（简历业务函数）、json
     ├── db.js               # Dexie：resumes / settings 表
     ├── pdf/browserPrint.js # window.print 封装
-    ├── word/exportDocx.js  # docx 生成
-    └── styles/styleUtils.js# generatePrintStyles
+    └── word/exportDocx.js  # docx 生成
 ```
 
 ## 3. 状态与持久化
@@ -93,7 +91,7 @@ src/
 
 - 模板只消费 `--tpl-*` 变量（`--tpl-primary`、`--tpl-accent`、`--tpl-text`、`--tpl-bg`、`--tpl-border`、`--tpl-font`、`--tpl-base-size`、`--tpl-title-size`、`--tpl-line-height`、`--tpl-section-gap`、`--tpl-padding` 等），由 `BaseResumeTemplate` 根据 styleStore 计算。
 - 版式类：`design-*`、`title-*`、`density-preset-*`、`align-*`。
-- 打印样式：`src/styles/print.css` 负责隐藏 UI 与 A4 分页；`useGlobalStyles` 动态注入 `@page` 边距与字体设置（`generatePrintStyles`）。
+- 打印样式：`src/styles/print.css` 负责隐藏 UI、还原布局外壳并设置 A4 分页；模板自身按 210mm 宽度与内边距排版。
 
 ## 6. 导出
 

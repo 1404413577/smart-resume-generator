@@ -65,7 +65,6 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Edit, View, MagicStick as AIMagic } from '@element-plus/icons-vue'
 import { useResumeStore } from '@stores/resume'
-import { useGlobalStyles } from '@/composables/useGlobalStyles'
 import { useResumeExport } from '@/composables/useResumeExport'
 import { useResumeWorkspace, RESUME_MODULES, WORKSPACE_LINKS } from '@/composables/useResumeWorkspace'
 import WorkspaceSidebar from '@components/resume/WorkspaceSidebar.vue'
@@ -75,7 +74,6 @@ import SectionSortDialog from '@components/resume/SectionSortDialog.vue'
 
 const resumeStore = useResumeStore()
 
-useGlobalStyles()
 
 const {
   isMobile,

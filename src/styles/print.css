@@ -114,8 +114,6 @@
   }
 
   /* 分页控制：章节块尽量不被截断，标题不落单 */
-  .resume-section,
-  .section,
   .resume-item,
   .timeline-item,
   .experience-item,
@@ -126,6 +124,10 @@
   }
 
   .section-title,
+  .section-heading,
+  .rail-title,
+  .item-header,
+  .item-heading,
   h2,
   h3 {
     break-after: avoid;

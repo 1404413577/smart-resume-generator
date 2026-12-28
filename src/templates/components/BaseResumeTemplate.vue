@@ -299,10 +299,6 @@ const formatRange = (start, end, current = false) => {
   gap: var(--tpl-section-gap);
 }
 
-.resume-section {
-  page-break-inside: avoid;
-}
-
 .personal-layout {
   display: grid;
   grid-template-columns: 112px 1fr;
@@ -397,6 +393,17 @@ const formatRange = (start, end, current = false) => {
 
 .resume-item {
   page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.section-title {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.item-header {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .item-header {

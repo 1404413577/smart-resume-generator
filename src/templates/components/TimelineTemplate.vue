@@ -314,10 +314,6 @@ const formatRange = (start, end, current = false) => {
   font-weight: 700;
 }
 
-.rail-section {
-  break-inside: avoid;
-}
-
 .rail-title {
   margin: 0 0 9px;
   color: var(--tl-primary);
@@ -440,10 +436,6 @@ const formatRange = (start, end, current = false) => {
   margin-bottom: 7px;
 }
 
-.story-section {
-  break-inside: avoid;
-}
-
 .timeline-list {
   position: relative;
   display: flex;
@@ -456,6 +448,13 @@ const formatRange = (start, end, current = false) => {
   grid-template-columns: 86px minmax(0, 1fr);
   gap: 14px;
   break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.section-heading,
+.rail-title {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .timeline-date {

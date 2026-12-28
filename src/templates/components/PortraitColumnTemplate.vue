@@ -310,12 +310,18 @@ const formatRange = (start, end, current = false) => {
   gap: 18px;
 }
 
-.side-section,
-.main-section,
 .main-item,
 .side-item,
 .education-item {
   break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.side-section h2,
+.main-section h2,
+.item-heading {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .side-section h2,

@@ -57,6 +57,11 @@ describe('resume templates', () => {
     }
   })
 
+  it('marks only timeline and portrait-column as fixed layout', () => {
+    const fixedIds = templates.filter(template => template.fixedLayout).map(template => template.id).sort()
+    expect(fixedIds).toEqual(['portrait-column', 'timeline'])
+  })
+
   it('wrapper templates scope deep selectors without repeating the template class', () => {
     const wrapperFiles = [
       'ModernTemplate.vue',

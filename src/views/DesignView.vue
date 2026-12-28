@@ -46,7 +46,6 @@
                   :key="previewRenderKey"
                   :resume-data="resumeStore.resumeData"
                   :template-id="resumeStore.selectedTemplate"
-                  :page-settings="resumeStore.globalSettings?.pageSettings"
                 />
               </div>
             </div>

@@ -116,6 +116,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useResumeStore } from '@stores/resume'
+import { useStyleStore } from '@stores/style'
 
 const props = defineProps({
   resumeData: { type: Object, required: true },
@@ -124,8 +125,9 @@ const props = defineProps({
 })
 
 const resumeStore = useResumeStore()
+const styleStore = useStyleStore()
 const personalInfo = computed(() => props.resumeData.personalInfo || {})
-const globalSettings = computed(() => resumeStore.globalSettings || {})
+const globalSettings = computed(() => styleStore.globalSettings || {})
 const hasAvatar = computed(() => Boolean(personalInfo.value.photo))
 
 const templateClasses = computed(() => [

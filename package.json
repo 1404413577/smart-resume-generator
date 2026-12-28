@@ -16,7 +16,9 @@
     "create:template": "node scripts/create-template.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist -r https://github.com/1404413577/smart-resume-generator.git",
-    "prebuild": "node scripts/prebuild-assets.js"
+    "prebuild": "node scripts/prebuild-assets.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
@@ -33,10 +35,12 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.1",
     "gh-pages": "^6.3.0",
+    "jsdom": "^31.3.0",
     "terser": "^5.43.1",
     "typescript": "^5.9.2",
     "vite": "^7.1.2",
-    "vite-plugin-pwa": "^1.2.0"
+    "vite-plugin-pwa": "^1.2.0",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18"

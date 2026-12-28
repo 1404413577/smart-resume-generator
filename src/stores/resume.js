@@ -40,86 +40,6 @@ export const useResumeStore = defineStore('resume', () => {
     sectionTitleAlignment: 'left' // 'left' | 'center'
   })
 
-  // 全局设置配置
-  const globalSettings = ref({
-    // 颜色主题设置
-    theme: {
-      // 主色调系统
-      primary: '#409eff',
-      primaryLight: '#66b3ff',
-      primaryDark: '#1a73e8',
-
-      // 辅助色系统
-      secondary: '#67c23a',
-      accent: '#e6a23c',
-      warning: '#f56c6c',
-
-      // 文字颜色系统
-      textPrimary: '#303133',
-      textSecondary: '#606266',
-      textPlaceholder: '#c0c4cc',
-
-      // 背景色系统
-      background: '#ffffff',
-      backgroundSecondary: '#f5f7fa',
-      border: '#dcdfe6',
-
-      // 预设主题
-      preset: 'professional' // 'professional' | 'creative' | 'minimal' | 'custom'
-    },
-
-    // 字体设置
-    typography: {
-      baseFontSize: 14,        // 基础字号 12-16px
-      titleFontSize: 18,       // 模块标题字号 16-24px
-      subtitleFontSize: 16,    // 一级标题字号 14-20px
-      fontFamily: '"Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", system-ui, sans-serif', // 字体族
-      fontWeight: {
-        light: 300,
-        normal: 400,
-        medium: 500,
-        semibold: 600,
-        bold: 700
-      },
-      letterSpacing: 'normal'  // 'tight' | 'normal' | 'wide'
-    },
-
-    // 间距设置
-    spacing: {
-      pageMargin: {
-        top: 20,    // 页面上边距 10-40px
-        right: 20,  // 页面右边距 10-40px
-        bottom: 20, // 页面下边距 10-40px
-        left: 20    // 页面左边距 10-40px
-      },
-      moduleSpacing: 12,  // 模块间距 8-20px
-      lineHeight: 1.5,    // 行高 1.2-2.0
-      sectionSpacing: 16, // 章节内间距
-      itemSpacing: 8,     // 列表项间距
-      paragraphSpacing: 12 // 段落间距
-    },
-
-    // 布局设置
-    layout: {
-      alignment: {
-        global: 'left',     // 全局对齐: 'left' | 'center' | 'right'
-        headings: 'left',   // 标题对齐
-        content: 'left',    // 内容对齐
-        contact: 'right'    // 联系方式对齐
-      }
-    },
-
-    // 页面设置
-    pageSettings: {
-      pageCount: 1,           // 页数限制 1-3
-      pagingMode: 'auto',     // 分页模式: 'auto' | 'manual'
-      showPageNumbers: true,  // 是否显示页码
-      pageBreaks: []          // 手动分页点
-    },
-    // 自定义模块
-    customModules: []
-  })
-
   // 章节排序设置
   const sectionOrder = ref([
     'personalInfo',   // 个人信息
@@ -431,7 +351,6 @@ export const useResumeStore = defineStore('resume', () => {
       // 保存全局设置
       await saveSettings('selectedTemplate', selectedTemplate.value)
       await saveSettings('templateSettings', templateSettings.value)
-      await saveSettings('globalSettings', globalSettings.value)
       await saveSettings('sectionOrder', sectionOrder.value)
       await saveSettings('currentResumeId', currentResumeId.value)
 
@@ -439,7 +358,6 @@ export const useResumeStore = defineStore('resume', () => {
       localStorage.setItem('resumeData', JSON.stringify(resumeData.value))
       localStorage.setItem('selectedTemplate', selectedTemplate.value)
       localStorage.setItem('templateSettings', JSON.stringify(templateSettings.value))
-      localStorage.setItem('globalSettings', JSON.stringify(globalSettings.value))
       localStorage.setItem('currentResumeId', currentResumeId.value.toString())
       
       lastSaveTime.value = new Date()
@@ -463,7 +381,7 @@ export const useResumeStore = defineStore('resume', () => {
 
   // 监听所有核心状态，实现实时保存
   watch(
-    [resumeData, selectedTemplate, templateSettings, globalSettings, sectionOrder],
+    [resumeData, selectedTemplate, templateSettings, sectionOrder],
     () => {
       if (isDataLoaded.value) {
         debouncedSave()
@@ -482,15 +400,6 @@ export const useResumeStore = defineStore('resume', () => {
     if (typeof updates.autoSave === 'boolean') {
       isAutoSaveEnabled.value = updates.autoSave
     }
-
-    if (typeof updates.previewScale === 'number') {
-      globalSettings.value.previewScale = updates.previewScale
-    }
-
-    if (typeof updates.saveInterval === 'number') {
-      globalSettings.value.saveInterval = updates.saveInterval
-    }
-
     saveToLocalStorage()
   }
 
@@ -540,78 +449,7 @@ export const useResumeStore = defineStore('resume', () => {
       }
     }
 
-    // 加载全局设置
-    const savedGlobalSettings = localStorage.getItem('globalSettings')
-    if (savedGlobalSettings) {
-      try {
-        const parsed = JSON.parse(savedGlobalSettings)
-        // 合并默认设置和保存的设置，确保新增的配置项有默认值
-        globalSettings.value = {
-          theme: {
-            primary: '#409eff',
-            primaryLight: '#66b3ff',
-            primaryDark: '#1a73e8',
-            secondary: '#67c23a',
-            accent: '#e6a23c',
-            textPrimary: '#303133',
-            textSecondary: '#606266',
-            background: '#ffffff',
-            backgroundSecondary: '#f8f9fa',
-            border: '#dee2e6',
-            preset: 'professional',
-            ...parsed.theme
-          },
-          typography: {
-            baseFontSize: 14,
-            titleFontSize: 18,
-            subtitleFontSize: 16,
-            fontFamily: '"Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", system-ui, sans-serif',
-            fontWeight: {
-              light: 300,
-              normal: 400,
-              medium: 500,
-              semibold: 600,
-              bold: 700
-            },
-            letterSpacing: 'normal',
-            ...parsed.typography
-          },
-          spacing: {
-            pageMargin: {
-              top: 20,
-              right: 20,
-              bottom: 20,
-              left: 20,
-              ...parsed.spacing?.pageMargin
-            },
-            moduleSpacing: parsed.spacing?.moduleSpacing || 12,
-            lineHeight: parsed.spacing?.lineHeight || 1.5,
-            sectionSpacing: parsed.spacing?.sectionSpacing || 16,
-            itemSpacing: parsed.spacing?.itemSpacing || 8,
-            paragraphSpacing: parsed.spacing?.paragraphSpacing || 12
-          },
-          layout: {
-            alignment: {
-              text: 'left',
-              title: 'left'
-            },
-            ...parsed.layout
-          },
-          pageSettings: {
-            pageCount: parsed.pageSettings?.pageCount || 1,
-            pagingMode: parsed.pageSettings?.pagingMode || 'auto',
-            showPageNumbers: parsed.pageSettings?.showPageNumbers !== false,
-            pageBreaks: parsed.pageSettings?.pageBreaks || []
-          },
-          customModules: parsed.customModules || []
-        }
-      } catch (error) {
-        console.error('加载全局设置失败:', error)
-      }
-    }
   }
-
-
 
   // 模板切换
   const setTemplate = (templateId) => {
@@ -679,149 +517,6 @@ export const useResumeStore = defineStore('resume', () => {
       'projects'
     ]
     updateSectionOrder(defaultOrder)
-  }
-
-  // 全局设置方法
-  const updateTypographySetting = (key, value) => {
-    globalSettings.value.typography[key] = value
-    saveToLocalStorage()
-  }
-
-  const updateSpacingSetting = (key, value) => {
-    if (key === 'pageMargin') {
-      globalSettings.value.spacing.pageMargin = { ...globalSettings.value.spacing.pageMargin, ...value }
-    } else {
-      globalSettings.value.spacing[key] = value
-    }
-    saveToLocalStorage()
-  }
-
-  const updatePageSetting = (key, value) => {
-    globalSettings.value.pageSettings[key] = value
-    saveToLocalStorage()
-  }
-
-  const addCustomModule = (module) => {
-    const newModule = {
-      ...module,
-      id: generateId(),
-      createdAt: new Date().toISOString()
-    }
-    globalSettings.value.customModules.push(newModule)
-    saveToLocalStorage()
-    return newModule
-  }
-
-  const updateCustomModule = (id, updates) => {
-    const index = globalSettings.value.customModules.findIndex(module => module.id === id)
-    if (index !== -1) {
-      globalSettings.value.customModules[index] = {
-        ...globalSettings.value.customModules[index],
-        ...updates,
-        updatedAt: new Date().toISOString()
-      }
-      saveToLocalStorage()
-    }
-  }
-
-  const removeCustomModule = (id) => {
-    globalSettings.value.customModules = globalSettings.value.customModules.filter(module => module.id !== id)
-    saveToLocalStorage()
-  }
-
-  const updateGlobalSettings = (updates) => {
-    // 深度合并更新
-    Object.keys(updates).forEach(key => {
-      if (typeof updates[key] === 'object' && updates[key] !== null && !Array.isArray(updates[key])) {
-        globalSettings.value[key] = {
-          ...globalSettings.value[key],
-          ...updates[key]
-        }
-      } else {
-        globalSettings.value[key] = updates[key]
-      }
-    })
-    saveToLocalStorage()
-  }
-
-  const resetGlobalSettings = () => {
-    globalSettings.value = {
-      theme: {
-        primary: '#409eff',
-        primaryLight: '#66b3ff',
-        primaryDark: '#1a73e8',
-        secondary: '#67c23a',
-        accent: '#e6a23c',
-        textPrimary: '#303133',
-        textSecondary: '#606266',
-        background: '#ffffff',
-        backgroundSecondary: '#f8f9fa',
-        border: '#dee2e6',
-        preset: 'professional'
-      },
-      typography: {
-        baseFontSize: 14,
-        titleFontSize: 18,
-        subtitleFontSize: 16,
-        fontFamily: '"Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", system-ui, sans-serif',
-        fontWeight: {
-          light: 300,
-          normal: 400,
-          medium: 500,
-          semibold: 600,
-          bold: 700
-        },
-        letterSpacing: 'normal'
-      },
-      spacing: {
-        pageMargin: {
-          top: 20,
-          right: 20,
-          bottom: 20,
-          left: 20
-        },
-        moduleSpacing: 12,
-        lineHeight: 1.5,
-        sectionSpacing: 16,
-        itemSpacing: 8,
-        paragraphSpacing: 12
-      },
-      layout: {
-        alignment: {
-          text: 'left',
-          title: 'left'
-        }
-      },
-      pageSettings: {
-        pageCount: 1,
-        pagingMode: 'auto',
-        showPageNumbers: true,
-        pageBreaks: []
-      },
-      customModules: []
-    }
-    saveToLocalStorage()
-  }
-
-  // 自定义模块数据管理
-  const updateCustomModuleData = (moduleId, data) => {
-    resumeData.value.customModulesData[moduleId] = data
-    saveToLocalStorage()
-  }
-
-  const getCustomModuleData = (moduleId) => {
-    return resumeData.value.customModulesData[moduleId] || {}
-  }
-
-  const initializeCustomModuleData = (moduleId, fields) => {
-    if (!resumeData.value.customModulesData[moduleId]) {
-      const initialData = {}
-      fields.forEach(field => {
-        initialData[field.name] = field.type === 'list' ? [] : ''
-      })
-      resumeData.value.customModulesData[moduleId] = initialData
-      saveToLocalStorage()
-    }
   }
 
   // 获取排序后的章节数据
@@ -900,9 +595,6 @@ export const useResumeStore = defineStore('resume', () => {
           const ts = await getSettings('templateSettings')
           if (ts) templateSettings.value = ts
           
-          const gs = await getSettings('globalSettings')
-          if (gs) globalSettings.value = gs
-          
           const so = await getSettings('sectionOrder')
           if (so) sectionOrder.value = so
           
@@ -956,7 +648,6 @@ export const useResumeStore = defineStore('resume', () => {
     templateSettings,
     sectionOrder,
     sectionConfig,
-    globalSettings,
 
     // 计算属性
     hasResumeData,
@@ -1006,21 +697,6 @@ export const useResumeStore = defineStore('resume', () => {
     moveSectionUp,
     moveSectionDown,
     resetSectionOrder,
-
-    // 全局设置方法
-    updateGlobalSettings,
-    updateTypographySetting,
-    updateSpacingSetting,
-    updatePageSetting,
-    addCustomModule,
-    updateCustomModule,
-    removeCustomModule,
-    resetGlobalSettings,
-
-    // 自定义模块数据管理
-    updateCustomModuleData,
-    getCustomModuleData,
-    initializeCustomModuleData,
 
     // 高级章节配置操作
     updateSectionConfigAdvanced,

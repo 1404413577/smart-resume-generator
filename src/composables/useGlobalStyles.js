@@ -5,11 +5,11 @@
  */
 
 import { watch, onMounted, onUnmounted } from 'vue'
-import { useResumeStore } from '@stores/resume'
+import { useStyleStore } from '@stores/style'
 import { generatePrintStyles } from '@utils/styles/styleUtils'
 
 export function useGlobalStyles() {
-  const resumeStore = useResumeStore()
+  const styleStore = useStyleStore()
   let styleElement = null
 
   const updatePrintStyles = () => {
@@ -19,7 +19,7 @@ export function useGlobalStyles() {
 
     styleElement = document.createElement('style')
     styleElement.id = 'resume-print-styles'
-    styleElement.textContent = generatePrintStyles(resumeStore.globalSettings)
+    styleElement.textContent = generatePrintStyles(styleStore.globalSettings)
     document.head.appendChild(styleElement)
   }
 
@@ -31,7 +31,7 @@ export function useGlobalStyles() {
   }
 
   const stopWatcher = watch(
-    () => resumeStore.globalSettings,
+    () => styleStore.globalSettings,
     updatePrintStyles,
     { deep: true, immediate: true }
   )

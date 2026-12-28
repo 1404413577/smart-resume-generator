@@ -215,6 +215,7 @@
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue'
 import { useResumeStore } from '@stores/resume'
+import { useStyleStore } from '@stores/style'
 import { getTemplate } from '@templates'
 import { ElMessage } from 'element-plus'
 import {
@@ -226,6 +227,7 @@ import {
 } from '@element-plus/icons-vue'
 
 const resumeStore = useResumeStore()
+const styleStore = useStyleStore()
 const activeTab = ref('layout')
 
 const tabs = [
@@ -315,7 +317,7 @@ const premiumPresets = {
 }
 
 // 获取 Store 数据
-const globalSettings = computed(() => resumeStore.globalSettings || {})
+const globalSettings = computed(() => styleStore.globalSettings || {})
 const currentTemplate = computed(() => getTemplate(resumeStore.selectedTemplate))
 const isFixedLayoutTemplate = computed(() => Boolean(currentTemplate.value?.fixedLayout))
 
@@ -423,7 +425,7 @@ const handlePageMarginChange = () => {
 }
 
 const updateAllSettings = () => {
-  resumeStore.updateGlobalSettings({
+  styleStore.updateGlobalSettings({
     theme: { ...currentTheme },
     typography: { ...currentTypography },
     spacing: { ...currentSpacing },
@@ -438,7 +440,7 @@ const resetColors = () => {
 }
 
 const handleResetSettings = () => {
-  resumeStore.resetGlobalSettings()
+  styleStore.resetGlobalSettings()
   location.reload()
 }
 

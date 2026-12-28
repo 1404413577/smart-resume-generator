@@ -27,7 +27,7 @@
 
 ## 快速开始
 
-要求 Node.js >= 18。
+要求 Node.js 22.22.2+ 或 24.15+（推荐 Node.js 24 LTS）。
 
 ```bash
 npm install

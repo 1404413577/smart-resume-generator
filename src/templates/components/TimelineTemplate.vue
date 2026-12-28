@@ -140,7 +140,15 @@
 <script setup>
 import { computed } from 'vue'
 import { useResumeStore } from '@stores/resume'
-import { useStyleStore } from '@stores/style'
+import {
+  useTemplateTheme,
+  formatRange,
+  getSkillText,
+  hasDetailedSkills as hasDetailedSkillContent,
+  getContactItems,
+  getAvatarPositionClass,
+  isSectionVisible
+} from '@templates/templateHelpers'
 
 const props = defineProps({
   resumeData: { type: Object, required: true },
@@ -149,86 +157,40 @@ const props = defineProps({
 })
 
 const resumeStore = useResumeStore()
-const styleStore = useStyleStore()
+
+const TIMELINE_DEFAULTS = {
+  primary: '#8b1e3f',
+  secondary: '#475569',
+  accent: '#8b1e3f',
+  text: '#171717',
+  muted: '#525252',
+  bg: '#ffffff',
+  border: '#d6d0c8',
+  lineHeight: 1.52
+}
+
+const TIMELINE_PREVIEW_THEMES = {
+  timeline: { primary: '#8b1e3f', secondary: '#475569', accent: '#8b1e3f', border: '#d6d0c8' }
+}
+
+const { templateVars } = useTemplateTheme(props, {
+  prefix: 'tl',
+  previewThemes: TIMELINE_PREVIEW_THEMES,
+  defaults: TIMELINE_DEFAULTS
+})
 
 const personalInfo = computed(() => props.resumeData.personalInfo || {})
-const globalSettings = computed(() => styleStore.globalSettings || {})
 
 const templateClasses = computed(() => [
   `render-${props.renderMode}`,
   personalInfo.value.photo ? 'has-avatar' : 'no-avatar'
 ])
 
-const templateVars = computed(() => {
-  const theme = globalSettings.value.theme || {}
-  const typography = globalSettings.value.typography || {}
-  const spacing = globalSettings.value.spacing || {}
-  const pageMargin = spacing.pageMargin || {}
-  const previewTheme = props.renderMode === 'thumbnail'
-    ? { primary: '#8b1e3f', secondary: '#475569', accent: '#8b1e3f', border: '#d6d0c8' }
-    : {}
-
-  return {
-    '--tl-primary': previewTheme.primary || theme.primary || '#8b1e3f',
-    '--tl-secondary': previewTheme.secondary || theme.secondary || '#475569',
-    '--tl-accent': previewTheme.accent || theme.accent || '#8b1e3f',
-    '--tl-text': theme.textPrimary || '#171717',
-    '--tl-muted': theme.textSecondary || '#525252',
-    '--tl-bg': theme.background || '#ffffff',
-    '--tl-border': previewTheme.border || theme.border || '#d6d0c8',
-    '--tl-font': typography.fontFamily || '"Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", system-ui, sans-serif',
-    '--tl-base-size': `${typography.baseFontSize || 14}px`,
-    '--tl-line-height': spacing.lineHeight || 1.52,
-    '--tl-padding': `${pageMargin.top ?? 24}px ${pageMargin.right ?? 24}px ${pageMargin.bottom ?? 24}px ${pageMargin.left ?? 24}px`
-  }
-})
-
-const avatarPositionClass = computed(() => {
-  const position = personalInfo.value.photoPosition
-  return `avatar-${['left', 'center', 'right'].includes(position) ? position : 'center'}`
-})
-
-const visibleCustomFields = computed(() => {
-  return (personalInfo.value.customFields || []).filter(field => field?.name && field?.value)
-})
-
-const contactItems = computed(() => {
-  const info = personalInfo.value
-  return [
-    { label: '电话', value: info.phone },
-    { label: '邮箱', value: info.email },
-    { label: '城市', value: info.address },
-    { label: '网站', value: info.website },
-    { label: 'LinkedIn', value: info.linkedin },
-    { label: 'GitHub', value: info.github },
-    ...visibleCustomFields.value.map(field => ({ label: field.name, value: field.value }))
-  ].filter(item => item.value)
-})
-
-const isVisible = (sectionKey) => {
-  return resumeStore.sectionConfig?.[sectionKey]?.visible !== false
-}
-
-const hasArrayContent = (sectionKey) => {
-  return isVisible(sectionKey) && Array.isArray(props.resumeData[sectionKey]) && props.resumeData[sectionKey].length > 0
-}
-
-const getSkillText = (skill) => {
-  return (skill.description || skill.name || '').trim()
-}
-
-const hasDetailedSkills = computed(() => {
-  return (props.resumeData.skills || []).some(skill => {
-    const text = getSkillText(skill)
-    return Boolean(skill.description) || text.length > 28
-  })
-})
-
-const formatRange = (start, end, current = false) => {
-  if (!start && !end && !current) return ''
-  const right = current ? '至今' : (end || '')
-  return [start, right].filter(Boolean).join(' - ')
-}
+const avatarPositionClass = computed(() => getAvatarPositionClass(personalInfo.value))
+const contactItems = computed(() => getContactItems(personalInfo.value))
+const isVisible = (sectionKey) => isSectionVisible(resumeStore.sectionConfig, sectionKey)
+const hasArrayContent = (sectionKey) => isVisible(sectionKey) && Array.isArray(props.resumeData[sectionKey]) && props.resumeData[sectionKey].length > 0
+const hasDetailedSkills = computed(() => hasDetailedSkillContent(props.resumeData.skills))
 </script>
 
 <style scoped>

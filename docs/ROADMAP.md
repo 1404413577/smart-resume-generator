@@ -23,10 +23,17 @@
 
 - `resumeStore` 拆出 `styleStore`（全局样式设置与持久化），`resumeStore` 只负责简历数据与持久化。
 - `HomeView` 拆为侧栏、编辑区、预览区组件 + composable。
-- `aiService` 拆出 `aiClient`（引擎调用）与 `CAREER_TEMPLATES`，业务函数保留在 `aiService`。
+- `aiService` 拆出 `aiClient`（引擎调用）；后续清理未使用的业务函数与 `CAREER_TEMPLATES`。
 - 新增 Vitest 测试（领域模型、模板校验、导出服务、store）与 GitHub Actions CI（`check:templates` + `test` + `build`）。
 
-## 下一步（Phase 3：产品能力）
+### Phase 3：收口与测试
+
+- 清理 AI 死代码：移除未使用的业务函数、`CAREER_TEMPLATES`、`AIService.generateSummary/polishText`；AI 助手补齐对话历史持久化、历史侧栏开关、`resumeContent` 一键应用到简历。
+- `resumeStore` 持久化收敛为 IndexedDB 单写，localStorage 仅用于旧数据迁移与写入失败兜底；自动保存开关与间隔真正生效，页面隐藏/卸载时立即落盘；清理未使用的 store 状态与方法。
+- 抽取 `src/templates/templateHelpers.js`，三个完整模板共用 CSS 变量计算与格式化逻辑；`TemplatePreview` 复用 `src/data.js` 示例数据。
+- 新增 `resumeStore` 测试（加载、迁移、自动保存、应用 AI 章节、兜底）与模板渲染/样式回归测试。
+
+## 下一步（Phase 4：产品能力）
 
 按投入产出排序：
 
@@ -50,7 +57,7 @@
 
 新增模板时遵循以下约定：
 
-1. **默认薄壳**：复用 `BaseResumeTemplate`，只写自己的 scoped CSS（`:deep(.template-xxx ...)` 覆盖）。只有真实双栏、时间轴、作品集等强差异布局才写完整组件。
+1. **默认薄壳**：复用 `BaseResumeTemplate`，只写自己的 scoped CSS（使用 `:deep(.template-page)`、`:deep(.section-title)` 等选择器，不要带模板类前缀）。只有真实双栏、时间轴、作品集等强差异布局才写完整组件。
 2. **注册表字段**：`name`（2–8 字）、`component`（引用 `templates` 映射）、`description`（1–36 字）、`category`（必须在 `templateCategories` 中）、`features`（3–5 项）、`suitableFor`（3–5 项）；固定布局加 `fixedLayout: true`。
 3. **样式变量**：只使用 `--tpl-*`，不新增全局变量体系；颜色、字号、间距、页边距都应随 styleStore 实时变化。
 4. **打印友好**：A4 宽度 210mm，避免固定高度截断内容；章节块使用 `break-inside: avoid`；不依赖背景图表达关键信息。

@@ -2,7 +2,7 @@
 
 一个本地优先的在线简历编辑器：结构化填写简历内容，实时预览 8 套模板，调整配色与排版，导出 PDF / Word，并可选接入 AI 润色内容。
 
-所有简历数据默认保存在浏览器本地（IndexedDB + localStorage），不依赖后端服务。
+所有简历数据默认保存在浏览器本地（IndexedDB），不依赖后端服务。
 
 ## 功能
 
@@ -11,8 +11,8 @@
 - **模板中心**：8 套模板（现代单栏、经典单栏、紧凑高密度、高管商务、学术简洁、清单极简、时间轴、头像栏），支持实时缩略图预览。
 - **设计工作室**：版式风格、配色方案、文字排版、页边距统一调整，修改即时生效。
 - **导出**：PDF 走浏览器打印（矢量文字、可选中、ATS 友好）；Word 使用 `docx` 生成 `.docx` 文件。
-- **AI 助手**：支持 OpenAI 兼容接口与 Gemini，可生成个人简介、优化工作经历、推荐技能、润色项目描述、对话式简历建议。
-- **本地保存**：编辑自动保存到 IndexedDB，并保留 localStorage 副本；支持设置导入导出。
+- **AI 助手**：支持 OpenAI 兼容接口与 Gemini，对话式生成简历内容并可一键应用到对应章节，提供改进建议与质量评分。
+- **本地保存**：编辑自动保存到 IndexedDB（间隔可在设置中调整），写入失败时回退到 localStorage；支持设置导入导出。
 - **PWA**：可安装到桌面，离线缓存应用资源。
 
 ## 技术栈
@@ -61,7 +61,7 @@ npm run preview  # 本地预览生产构建
 
 ## 数据与隐私
 
-- 简历内容保存在 IndexedDB 数据库 `ResumeBuilderDB`（`resumes`、`settings` 表），同时在 localStorage 保留 `resumeData`、`selectedTemplate`、`globalSettings` 等副本。
+- 简历内容保存在 IndexedDB 数据库 `ResumeBuilderDB`（`resumes`、`settings` 表）；localStorage 仅用于旧版本数据迁移和写入失败兜底。
 - 应用设置（含 AI 配置）保存在 localStorage 的 `resumeBuilderSettings`。
 - 没有云同步、账号系统或后端存储；清除浏览器数据会删除本地简历。
 
@@ -94,7 +94,7 @@ npm run create:template -- --id my-template --name 我的模板 --category profe
 npm run check:templates
 ```
 
-新模板默认生成一个复用 `BaseResumeTemplate` 的薄壳组件，只需在组件内编写自己的 scoped CSS（通过 `:deep(.template-xxx ...)` 覆盖样式）。模板规范见 [docs/ROADMAP.md](./docs/ROADMAP.md#模板规范)。
+新模板默认生成一个复用 `BaseResumeTemplate` 的薄壳组件，只需在组件内编写自己的 scoped CSS（通过 `:deep(.template-page)`、`:deep(.section-title)` 等选择器覆盖样式，不要带模板类前缀）。模板规范见 [docs/ROADMAP.md](./docs/ROADMAP.md#模板规范)。
 
 ## 部署
 

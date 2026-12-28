@@ -287,30 +287,4 @@ export class AIService {
 
     return fullText
   }
-
-  static async generateSummary(content, onChunk = null) {
-    return this.chatCompletion([
-      {
-        role: 'system',
-        content: '你是一个擅长知识提炼的 AI 助手。请用简洁中文总结以下文档内容。'
-      },
-      {
-        role: 'user',
-        content: String(content || '').slice(0, 10000)
-      }
-    ], onChunk)
-  }
-
-  static async polishText(text, instruction, onChunk = null) {
-    return this.chatCompletion([
-      {
-        role: 'system',
-        content: `你是一个专业文字编辑。请根据指令处理文本，直接返回处理后的结果。指令：${instruction}`
-      },
-      {
-        role: 'user',
-        content: text
-      }
-    ], onChunk)
-  }
 }

@@ -11,6 +11,17 @@ export const RESUME_SECTION_KEYS = [
 
 export const PHOTO_POSITIONS = ['left', 'center', 'right']
 
+export const DEFAULT_SECTION_ORDER = [
+  'personalInfo',
+  'summary',
+  'education',
+  'workExperience',
+  'skills',
+  'projects',
+  'certifications',
+  'languages'
+]
+
 export function createEmptyResumeData() {
   return {
     personalInfo: {

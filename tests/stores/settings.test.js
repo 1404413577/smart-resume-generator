@@ -14,6 +14,7 @@ describe('settingsStore', () => {
     const settings = store.loadSettings()
     expect(store.isLoaded).toBe(true)
     expect(settings.autoSave).toBe(true)
+    expect(settings.saveInterval).toBe(5)
     expect(['online', 'gemini']).toContain(settings.aiEngine)
   })
 

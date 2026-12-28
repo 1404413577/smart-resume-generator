@@ -120,6 +120,7 @@ import {
 } from '@element-plus/icons-vue'
 import draggable from 'vuedraggable'
 import { useResumeStore } from '@stores/resume'
+import { DEFAULT_SECTION_ORDER } from '@/domain/resumeSchema'
 
 const props = defineProps({
   modelValue: {
@@ -201,14 +202,7 @@ const moveDown = (index) => {
 }
 
 const resetOrder = () => {
-  localSectionOrder.value = [
-    'personalInfo',
-    'summary',
-    'education',
-    'workExperience',
-    'skills',
-    'projects'
-  ]
+  localSectionOrder.value = [...DEFAULT_SECTION_ORDER]
   ElMessage.success('已重置为默认排序')
 }
 

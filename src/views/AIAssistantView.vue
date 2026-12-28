@@ -10,6 +10,9 @@
           <p class="page-description">与AI对话，智能生成个性化简历内容</p>
         </div>
         <div class="header-actions">
+          <el-button @click="showHistory = !showHistory" :icon="Clock">
+            {{ showHistory ? '收起历史' : '对话历史' }}
+          </el-button>
           <el-button @click="startNewChat" type="primary" :icon="Plus">
             新对话
           </el-button>
@@ -20,7 +23,7 @@
     <div class="page-content">
       <div class="chat-layout">
         <!-- 左侧：对话历史（可选显示） -->
-        <div class="chat-sidebar" v-if="showHistory">
+        <div class="chat-sidebar" :class="{ show: showHistory }" v-if="showHistory">
           <div class="sidebar-header">
             <h3>对话历史</h3>
             <el-button @click="showHistory = false" size="small" text>
@@ -28,6 +31,9 @@
             </el-button>
           </div>
           <div class="chat-history">
+            <div v-if="chatHistory.length === 0" class="history-empty">
+              暂无对话历史
+            </div>
             <div
               v-for="chat in chatHistory"
               :key="chat.id"
@@ -86,6 +92,25 @@
                 </div>
                 <div class="message-content">
                   <div class="message-text" v-html="formatMessage(message.content)"></div>
+
+                  <!-- 可应用到简历的章节内容 -->
+                  <div
+                    v-if="message.resumeContent?.section && message.resumeContent?.content != null"
+                    class="message-resume"
+                  >
+                    <div class="resume-apply-header">
+                      <span>可应用内容：{{ sectionLabel(message.resumeContent.section) }}</span>
+                      <el-button
+                        size="small"
+                        type="primary"
+                        :disabled="message.applied"
+                        @click="applyResumeContent(message)"
+                      >
+                        {{ message.applied ? '已应用' : '应用到简历' }}
+                      </el-button>
+                    </div>
+                    <div class="resume-apply-preview">{{ getResumePreview(message) }}</div>
+                  </div>
 
                   <!-- 质量评分 -->
                   <div v-if="message.qualityScore > 0" class="message-quality">
@@ -220,6 +245,7 @@ import {
   MagicStick,
   Plus,
   Close,
+  Clock,
   User,
   TrendCharts,
   ArrowRight,
@@ -229,6 +255,23 @@ import {
 } from '@element-plus/icons-vue'
 import { generateConversationalResponse } from '@utils/ai/aiService'
 import { renderSafeMessageHtml } from '@utils/safeHtml'
+import { getSettings, saveSettings } from '@utils/db'
+import { useResumeStore } from '@stores/resume'
+
+const CHAT_HISTORY_KEY = 'aiChatHistory'
+const MAX_HISTORY = 20
+const SECTION_LABELS = {
+  personalInfo: '个人信息',
+  summary: '个人简介',
+  workExperience: '工作经历',
+  education: '教育背景',
+  skills: '技能特长',
+  projects: '项目经历',
+  certifications: '证书荣誉',
+  languages: '语言能力'
+}
+
+const resumeStore = useResumeStore()
 
 // 响应式数据
 const showHistory = ref(false)
@@ -239,12 +282,36 @@ const messagesContainer = ref(null)
 const currentChatId = ref(null)
 const chatHistory = ref([])
 
+const createChatId = () => {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+const persistChatHistory = () => {
+  saveSettings(CHAT_HISTORY_KEY, chatHistory.value).catch(error => {
+    console.warn('保存对话历史失败:', error)
+  })
+}
+
 // 方法
 const startNewChat = () => {
   messages.value = []
   inputMessage.value = ''
   currentChatId.value = null
   ElMessage.success('已开始新对话')
+}
+
+const buildUserProfile = () => {
+  const data = resumeStore.resumeData
+  return {
+    ...data,
+    personalInfo: {
+      ...data.personalInfo,
+      photo: ''
+    }
+  }
 }
 
 const sendMessage = async () => {
@@ -268,7 +335,7 @@ const sendMessage = async () => {
     const response = await generateConversationalResponse({
       messages: messages.value,
       currentStep: 'general',
-      userProfile: {}
+      userProfile: buildUserProfile()
     })
 
     const aiMessage = {
@@ -276,13 +343,15 @@ const sendMessage = async () => {
       content: response.response,
       suggestions: response.suggestions,
       questions: response.questions,
+      resumeContent: response.resumeContent,
       qualityScore: response.qualityScore,
       improvements: response.improvements,
+      applied: false,
       timestamp: new Date()
     }
 
     messages.value.push(aiMessage)
-    
+
     // 保存对话到历史
     saveChatToHistory()
   } catch (error) {
@@ -313,16 +382,63 @@ const loadChat = (chatId) => {
 }
 
 const saveChatToHistory = () => {
-  if (!currentChatId.value && messages.value.length > 0) {
+  if (messages.value.length === 0) return
+
+  const now = new Date().toISOString()
+  const existing = chatHistory.value.find(item => item.id === currentChatId.value)
+
+  if (existing) {
+    existing.messages = messages.value.map(message => ({ ...message }))
+    existing.updatedAt = now
+  } else {
+    const firstUserMessage = messages.value.find(message => message.role === 'user')
     const newChat = {
-      id: Date.now().toString(),
-      title: messages.value[0]?.content.slice(0, 20) + '...',
-      createdAt: new Date(),
-      messages: [...messages.value]
+      id: createChatId(),
+      title: (firstUserMessage?.content || '新对话').slice(0, 20),
+      createdAt: now,
+      updatedAt: now,
+      messages: messages.value.map(message => ({ ...message }))
     }
     chatHistory.value.unshift(newChat)
     currentChatId.value = newChat.id
+    if (chatHistory.value.length > MAX_HISTORY) {
+      chatHistory.value = chatHistory.value.slice(0, MAX_HISTORY)
+    }
   }
+
+  persistChatHistory()
+}
+
+const sectionLabel = (section) => SECTION_LABELS[section] || section
+
+const getResumePreview = (message) => {
+  const content = message.resumeContent?.content
+  if (content == null) return ''
+  const text = typeof content === 'string' ? content : JSON.stringify(content)
+  return text.length > 160 ? `${text.slice(0, 160)}...` : text
+}
+
+const applyResumeContent = (message) => {
+  const payload = message.resumeContent
+  if (!payload?.section) return
+
+  let content = payload.content
+  if (typeof content === 'string' && payload.section !== 'summary') {
+    try {
+      content = JSON.parse(content)
+    } catch {
+      ElMessage.error('AI 返回的内容格式无法解析')
+      return
+    }
+  }
+
+  if (!resumeStore.applySectionContent(payload.section, content)) {
+    ElMessage.error('AI 返回的内容与章节格式不匹配')
+    return
+  }
+
+  message.applied = true
+  ElMessage.success(`已应用到「${sectionLabel(payload.section)}」`)
 }
 
 const formatMessage = (content) => {
@@ -355,8 +471,15 @@ const scrollToBottom = () => {
 }
 
 // 生命周期
-onMounted(() => {
-  chatHistory.value = []
+onMounted(async () => {
+  try {
+    const saved = await getSettings(CHAT_HISTORY_KEY)
+    if (Array.isArray(saved)) {
+      chatHistory.value = saved
+    }
+  } catch (error) {
+    console.warn('加载对话历史失败:', error)
+  }
 })
 </script>
 
@@ -600,8 +723,40 @@ onMounted(() => {
 .message-quality,
 .message-improvements,
 .message-suggestions,
-.message-questions {
+.message-questions,
+.message-resume {
   margin-top: 12px;
+}
+
+.message-resume {
+  padding: 10px 12px;
+  border: 1px solid #d9ecff;
+  border-radius: 8px;
+  background: #f4f9ff;
+}
+
+.resume-apply-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #606266;
+  margin-bottom: 8px;
+}
+
+.resume-apply-preview {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #909399;
+  word-break: break-all;
+}
+
+.history-empty {
+  padding: 20px;
+  text-align: center;
+  color: #909399;
+  font-size: 13px;
 }
 
 .quality-title,

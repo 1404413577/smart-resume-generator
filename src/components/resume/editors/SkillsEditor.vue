@@ -174,7 +174,6 @@ const updateSkill = (id, skill) => {
   const index = skills.value.findIndex(s => s.id === id)
   if (index !== -1) {
     Object.assign(skills.value[index], skill)
-    resumeStore.saveToLocalStorage()
     emit('data-updated', skills.value)
   }
 }

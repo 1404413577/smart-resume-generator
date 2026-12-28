@@ -6,7 +6,7 @@ const SETTINGS_STORAGE_KEY = 'resumeBuilderSettings'
 
 const createDefaultSettings = () => ({
   autoSave: true,
-  saveInterval: 30,
+  saveInterval: 5,
   ...DEFAULT_AI_SETTINGS
 })
 

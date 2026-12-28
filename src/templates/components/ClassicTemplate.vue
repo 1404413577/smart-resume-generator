@@ -18,7 +18,7 @@ defineProps({
 </script>
 
 <style scoped>
-:deep(.template-classic .personal-layout) {
+:deep(.personal-layout) {
   grid-template-columns: 1fr;
   padding-bottom: 12px;
   border-top: 1px solid var(--tpl-border);
@@ -26,22 +26,22 @@ defineProps({
   text-align: center;
 }
 
-:deep(.template-classic .contact-list) {
+:deep(.contact-list) {
   justify-content: center;
 }
 
-:deep(.template-classic .section-title) {
+:deep(.section-title) {
   padding-bottom: 4px;
   color: var(--tpl-text);
   border-bottom: 1px solid var(--tpl-border);
   font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif CN', serif;
 }
 
-:deep(.template-classic .section-title::before) {
+:deep(.section-title::before) {
   display: none;
 }
 
-:deep(.template-classic .person-name) {
+:deep(.person-name) {
   color: var(--tpl-text);
   font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif CN', serif;
 }

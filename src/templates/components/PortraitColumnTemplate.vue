@@ -116,6 +116,15 @@
 <script setup>
 import { computed } from 'vue'
 import { useResumeStore } from '@stores/resume'
+import {
+  useTemplateTheme,
+  formatRange,
+  getSkillText,
+  hasDetailedSkills as hasDetailedSkillContent,
+  getContactItems,
+  getAvatarPositionClass,
+  isSectionVisible
+} from '@templates/templateHelpers'
 
 const props = defineProps({
   resumeData: { type: Object, required: true },
@@ -125,65 +134,38 @@ const props = defineProps({
 
 const resumeStore = useResumeStore()
 const personalInfo = computed(() => props.resumeData.personalInfo || {})
-const globalSettings = computed(() => resumeStore.globalSettings || {})
 const hasAvatar = computed(() => Boolean(personalInfo.value.photo))
+
+const PORTRAIT_DEFAULTS = {
+  primary: '#263238',
+  accent: '#9a3412',
+  text: '#1f2933',
+  muted: '#5f6b75',
+  bg: '#ffffff',
+  border: '#d5d8dc',
+  lineHeight: 1.5
+}
+
+const PORTRAIT_PREVIEW_THEMES = {
+  'portrait-column': { primary: '#263238', accent: '#9a3412', border: '#d5d8dc' }
+}
+
+const { templateVars } = useTemplateTheme(props, {
+  prefix: 'pc',
+  previewThemes: PORTRAIT_PREVIEW_THEMES,
+  defaults: PORTRAIT_DEFAULTS
+})
 
 const templateClasses = computed(() => [
   `render-${props.renderMode}`,
   hasAvatar.value ? 'with-avatar' : 'without-avatar'
 ])
 
-const templateVars = computed(() => {
-  const theme = globalSettings.value.theme || {}
-  const typography = globalSettings.value.typography || {}
-  const spacing = globalSettings.value.spacing || {}
-  const pageMargin = spacing.pageMargin || {}
-  const previewTheme = props.renderMode === 'thumbnail'
-    ? { primary: '#263238', accent: '#9a3412', border: '#d5d8dc' }
-    : {}
-
-  return {
-    '--pc-primary': previewTheme.primary || theme.primary || '#263238',
-    '--pc-accent': previewTheme.accent || theme.accent || '#9a3412',
-    '--pc-text': theme.textPrimary || '#1f2933',
-    '--pc-muted': theme.textSecondary || '#5f6b75',
-    '--pc-bg': theme.background || '#ffffff',
-    '--pc-border': previewTheme.border || theme.border || '#d5d8dc',
-    '--pc-font': typography.fontFamily || '"Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", system-ui, sans-serif',
-    '--pc-base-size': `${typography.baseFontSize || 14}px`,
-    '--pc-line-height': spacing.lineHeight || 1.5,
-    '--pc-padding': `${pageMargin.top ?? 24}px ${pageMargin.right ?? 24}px ${pageMargin.bottom ?? 24}px ${pageMargin.left ?? 24}px`
-  }
-})
-
-const avatarPositionClass = computed(() => {
-  const position = personalInfo.value.photoPosition
-  return `avatar-${['left', 'center', 'right'].includes(position) ? position : 'center'}`
-})
-
-const visibleCustomFields = computed(() => (personalInfo.value.customFields || []).filter(field => field?.name && field?.value))
-const contactItems = computed(() => {
-  const info = personalInfo.value
-  return [
-    { label: '电话', value: info.phone },
-    { label: '邮箱', value: info.email },
-    { label: '城市', value: info.address },
-    { label: '网站', value: info.website },
-    { label: 'LinkedIn', value: info.linkedin },
-    { label: 'GitHub', value: info.github },
-    ...visibleCustomFields.value.map(field => ({ label: field.name, value: field.value }))
-  ].filter(item => item.value)
-})
-
-const isVisible = (sectionKey) => resumeStore.sectionConfig?.[sectionKey]?.visible !== false
+const avatarPositionClass = computed(() => getAvatarPositionClass(personalInfo.value))
+const contactItems = computed(() => getContactItems(personalInfo.value))
+const isVisible = (sectionKey) => isSectionVisible(resumeStore.sectionConfig, sectionKey)
 const hasArrayContent = (sectionKey) => isVisible(sectionKey) && Array.isArray(props.resumeData[sectionKey]) && props.resumeData[sectionKey].length > 0
-const getSkillText = (skill) => (skill.description || skill.name || '').trim()
-const hasDetailedSkills = computed(() => (props.resumeData.skills || []).some(skill => Boolean(skill.description) || getSkillText(skill).length > 28))
-
-const formatRange = (start, end, current = false) => {
-  if (!start && !end && !current) return ''
-  return [start, current ? '至今' : (end || '')].filter(Boolean).join(' - ')
-}
+const hasDetailedSkills = computed(() => hasDetailedSkillContent(props.resumeData.skills))
 </script>
 
 <style scoped>
@@ -308,12 +290,18 @@ const formatRange = (start, end, current = false) => {
   gap: 18px;
 }
 
-.side-section,
-.main-section,
 .main-item,
 .side-item,
 .education-item {
   break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.side-section h2,
+.main-section h2,
+.item-heading {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .side-section h2,

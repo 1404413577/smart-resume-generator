@@ -6,7 +6,7 @@ const SETTINGS_STORAGE_KEY = 'resumeBuilderSettings'
 
 const createDefaultSettings = () => ({
   autoSave: true,
-  saveInterval: 30,
+  saveInterval: 5,
   ...DEFAULT_AI_SETTINGS
 })
 
@@ -24,10 +24,13 @@ export const useSettingsStore = defineStore('settings', () => {
       const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY)
       if (savedSettings) {
         const parsed = JSON.parse(savedSettings)
+        const aiEngine = ['online', 'gemini'].includes(parsed.aiEngine)
+          ? parsed.aiEngine
+          : defaultSettings.aiEngine
         settings.value = {
           ...defaultSettings,
           ...parsed,
-          aiEngine: parsed.aiEngine || defaultSettings.aiEngine,
+          aiEngine,
           aiApiKey: parsed.aiApiKey || defaultSettings.aiApiKey,
           aiBaseUrl: parsed.aiBaseUrl || defaultSettings.aiBaseUrl,
           aiModel: parsed.aiModel || defaultSettings.aiModel

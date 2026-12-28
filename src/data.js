@@ -1,104 +1,76 @@
-// 默认简历数据填充
+// 模板预览使用的示例简历数据
 import { normalizeResumeData } from '@/domain/resumeNormalizer'
 
-export const defaultResumeData = normalizeResumeData({
+export const sampleResumeData = normalizeResumeData({
   personalInfo: {
     name: '张三',
     email: 'zhangsan@example.com',
     phone: '138-0000-0000',
     address: '北京市朝阳区',
     website: 'https://zhangsan.dev',
-    linkedin: 'https://linkedin.com/in/zhangsan',
-    github: 'https://github.com/zhangsan',
-    targetPosition: '前端开发工程师',
-    photo: '', // 头像base64数据，可留空
+    linkedin: 'linkedin.com/in/zhangsan',
+    github: 'github.com/zhangsan',
+    targetPosition: '前端工程师',
+    photo: '',
     photoPosition: 'left',
-    customFields: [] // 自定义字段数组
+    customFields: [
+      { id: 'field-1', name: '城市', value: '北京' }
+    ]
   },
-  summary: '一名富有激情的前端开发工程师，拥有5年以上的Web开发经验。精通现代前端技术栈，包括Vue.js、React.js、TypeScript等。注重用户体验和代码质量，善于解决复杂的技术问题。',
+  summary: '具有3年前端开发经验的工程师，熟练掌握Vue.js、React等现代前端框架，具备良好的团队协作能力和学习能力。',
   workExperience: [
     {
-      id: 'exp-1',
-      company: 'ABC科技有限公司',
-      position: '高级前端开发工程师',
-      startDate: '2022-01-01',
-      endDate: '2024-12-31',
-      location: '北京市',
-      description: '负责公司主要产品的前端开发和维护，领导一个3人前端团队。',
-      achievements: [
-        '重构了公司核心产品的前端架构，提升了30%的性能',
-        '引入TypeScript，提高了代码质量和开发效率',
-        '指导初级开发者，提升团队整体技术水平'
-      ]
-    },
-    {
-      id: 'exp-2',
-      company: 'XYZ互联网公司',
-      position: '前端开发工程师',
-      startDate: '2020-03-01',
-      endDate: '2021-12-31',
-      location: '上海市',
-      description: '参与多个大型Web项目的开发，负责前端功能实现和用户界面设计。',
-      achievements: [
-        '开发了公司移动端H5项目，日活跃用户超过10万',
-        '优化页面加载性能，减少了40%的加载时间',
-        '与设计师合作，提升了用户界面的可用性'
-      ]
+      id: '1',
+      position: '前端工程师',
+      company: '某科技公司',
+      location: '北京',
+      startDate: '2021-06',
+      endDate: '2024-01',
+      current: false,
+      description: '负责公司核心产品的前端开发工作，推动组件库建设和性能优化。',
+      achievements: ['重构用户管理系统，性能提升50%', '参与移动端应用开发，获用户好评']
     }
   ],
   education: [
     {
-      id: 'edu-1',
-      school: '清华大学',
-      degree: '硕士',
+      id: '1',
+      school: '某大学',
       major: '计算机科学与技术',
+      degree: '本科',
       studyType: '全日制',
-      startDate: '2018-09-01',
-      endDate: '2020-06-30',
+      startDate: '2017-09',
+      endDate: '2021-06',
+      current: false,
       gpa: '3.8',
-      honors: '优秀毕业生、一等奖学金'
+      honors: '优秀毕业生',
+      description: '主修计算机相关课程，成绩优异'
     }
   ],
   skills: [
-    { id: 'skill-1', name: 'JavaScript', level: '专家', category: '编程语言' },
-    { id: 'skill-2', name: 'TypeScript', level: '高级', category: '编程语言' },
-    { id: 'skill-3', name: 'Vue.js', level: '专家', category: '前端框架' },
-    { id: 'skill-4', name: 'React.js', level: '高级', category: '前端框架' },
-    { id: 'skill-5', name: 'Node.js', level: '中级', category: '后端技术' },
-    { id: 'skill-6', name: 'Python', level: '中级', category: '编程语言' },
-    { id: 'skill-7', name: 'HTML/CSS', level: '专家', category: '前端基础' },
-    { id: 'skill-8', name: 'Git', level: '高级', category: '工具' }
+    { id: '1', name: 'Vue.js', level: '高级', category: 'technical' },
+    { id: '2', name: 'JavaScript', level: '高级', category: 'technical' },
+    { id: '3', name: 'React', level: '中级', category: 'technical' },
+    { id: '4', name: 'TypeScript', level: '中级', category: 'technical' }
   ],
   projects: [
     {
-      id: 'proj-1',
-      name: '电商平台前端重构',
+      id: '1',
+      name: '企业管理系统',
       role: '前端负责人',
-      startDate: '2023-06-01',
-      endDate: '2023-12-31',
-      description: '领导团队对公司电商平台进行前端重构，使用Vue 3和TypeScript重写核心模块，提升了用户体验和开发效率。',
-      technologies: ['Vue.js', 'TypeScript', 'Vite', 'Pinia', 'Element Plus'],
-      url: 'https://example.com/project',
-      github: 'https://github.com/zhangsan/ecommerce-refactor'
+      description: '基于Vue.js开发的企业内部管理系统，包含用户管理、权限控制等功能。',
+      technologies: ['Vue.js', 'Element Plus', 'Node.js'],
+      url: 'https://example.com',
+      startDate: '2023-01',
+      endDate: '2023-06',
+      highlights: ['使用Vue 3重构前端架构', '实现动态权限控制系统']
     }
   ],
   certifications: [
-    { id: 'cert-1', name: '云平台开发工程师认证', issuer: '行业认证机构', date: '2023-05-15', score: '通过', url: '' },
-    { id: 'cert-2', name: '前端工程能力认证', issuer: '技术认证机构', date: '2022-08-20', score: '优秀', url: '' }
+    { id: '1', name: '前端工程能力认证', issuer: '技术认证机构', date: '2023-03', score: '优秀' }
   ],
   languages: [
-    { id: 'lang-1', name: '中文', proficiency: '母语', level: '精通' },
-    { id: 'lang-2', name: '英语', proficiency: '工作熟练', level: '高级' },
-    { id: 'lang-3', name: '日语', proficiency: '基础', level: '初级' }
+    { id: '1', name: '中文', level: '母语' },
+    { id: '2', name: '英语', level: 'CET-6' }
   ],
-  customModulesData: {} // 自定义模块数据，可根据需要添加
+  customModulesData: {}
 })
-
-// 导出默认数据填充函数
-export const fillWithDefaultData = (resumeStore) => {
-  if (resumeStore && resumeStore.resumeData) {
-    // 深拷贝默认数据以避免引用问题
-    const defaultData = JSON.parse(JSON.stringify(defaultResumeData))
-    Object.assign(resumeStore.resumeData, normalizeResumeData(defaultData))
-  }
-}

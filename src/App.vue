@@ -1,20 +1,14 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
 import { useResumeStore } from '@stores/resume'
-import { useSEO } from '@/composables/useSEO'
-import { useFontOptimizer } from '@/composables/useFontOptimizer'
+import { useStyleStore } from '@stores/style'
 import { printResume } from '@/services/exportService'
 import { ElMessage } from 'element-plus'
 import AppLayout from '@components/layout/AppLayout.vue'
 import DisclaimerModal from '@components/common/DisclaimerModal.vue'
 
 const resumeStore = useResumeStore()
-
-// SEO优化
-const { applyPageSEO, setAppStructuredData } = useSEO()
-
-// 字体极致优化
-useFontOptimizer()
+const styleStore = useStyleStore()
 
 // 处理键盘快捷键
 const handleKeyboardShortcut = (event) => {
@@ -35,14 +29,9 @@ const handleKeyboardShortcut = (event) => {
 
 // 初始化
 onMounted(() => {
-  // 应用首页SEO配置
-  applyPageSEO('home')
-
-  // 设置应用结构化数据
-  setAppStructuredData()
-
-  // 初始化简历store
+  // 初始化简历与样式 store
   resumeStore.init()
+  styleStore.init()
 
   // 移除加载状态
   const loadingElement = document.getElementById('loading')

@@ -186,20 +186,6 @@
             <p>针对 PDF 导出和分段打印进行极致优化</p>
           </div>
 
-          <div class="page-mode-grid">
-            <div 
-              class="page-mode-card" 
-              v-for="n in 3" 
-              :key="n"
-              :class="{ active: currentPageSettings.pageCount === n }"
-              @click="currentPageSettings.pageCount = n; handlePageSettingsChange()"
-            >
-              <div class="page-icon-stack">
-                <el-icon v-for="i in n" :key="i" class="stacked-doc"><Document /></el-icon>
-              </div>
-              <span class="page-label">{{ n === 1 ? '精炼单页' : n === 2 ? '标准双页' : '详实三页' }}</span>
-            </div>
-          </div>
 
           <div class="slider-card">
             <div class="slider-header">
@@ -229,6 +215,7 @@
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue'
 import { useResumeStore } from '@stores/resume'
+import { useStyleStore } from '@stores/style'
 import { getTemplate } from '@templates'
 import { ElMessage } from 'element-plus'
 import {
@@ -240,6 +227,7 @@ import {
 } from '@element-plus/icons-vue'
 
 const resumeStore = useResumeStore()
+const styleStore = useStyleStore()
 const activeTab = ref('layout')
 
 const tabs = [
@@ -329,7 +317,7 @@ const premiumPresets = {
 }
 
 // 获取 Store 数据
-const globalSettings = computed(() => resumeStore.globalSettings || {})
+const globalSettings = computed(() => styleStore.globalSettings || {})
 const currentTemplate = computed(() => getTemplate(resumeStore.selectedTemplate))
 const isFixedLayoutTemplate = computed(() => Boolean(currentTemplate.value?.fixedLayout))
 
@@ -365,12 +353,6 @@ const currentLayout = reactive({
   ...globalSettings.value.layout
 })
 
-const currentPageSettings = reactive({
-  pageCount: 1,
-  pagingMode: 'auto',
-  ...globalSettings.value.pageSettings
-})
-
 // UI 方法
 const getPresetName = (key) => premiumPresets[key]?.name || key
 
@@ -390,7 +372,6 @@ const handleColorChange = () => {
 
 const handleTypographyChange = () => updateAllSettings()
 const handleSpacingChange = () => updateAllSettings()
-const handlePageSettingsChange = () => updateAllSettings()
 
 const applyDesignStyle = (value) => {
   if (isFixedLayoutTemplate.value) {
@@ -444,12 +425,11 @@ const handlePageMarginChange = () => {
 }
 
 const updateAllSettings = () => {
-  resumeStore.updateGlobalSettings({
+  styleStore.updateGlobalSettings({
     theme: { ...currentTheme },
     typography: { ...currentTypography },
     spacing: { ...currentSpacing },
     layout: { ...currentLayout },
-    pageSettings: { ...currentPageSettings }
   })
 }
 
@@ -460,7 +440,7 @@ const resetColors = () => {
 }
 
 const handleResetSettings = () => {
-  resumeStore.resetGlobalSettings()
+  styleStore.resetGlobalSettings()
   location.reload()
 }
 
@@ -888,45 +868,6 @@ onMounted(() => {
   background: #eff6ff;
   color: #1d4ed8;
 }
-
-/* 页面模式 */
-.page-mode-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.page-mode-card {
-  padding: 30px 20px;
-  background: #f8fafc;
-  border-radius: 20px;
-  border: 2.5px solid transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-  cursor: pointer;
-}
-
-.page-mode-card.active {
-  border-color: #3b82f6;
-  background: #ffffff;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-}
-
-.page-icon-stack {
-  display: flex;
-  gap: -10px;
-}
-
-.stacked-doc {
-  font-size: 36px;
-  color: #cbd5e1;
-  margin-right: -15px;
-}
-
-.active .stacked-doc { color: #3b82f6; opacity: 0.8; }
-.active .stacked-doc:last-child { opacity: 1; }
 
 /* 转场动画 */
 .fade-slide-enter-active,

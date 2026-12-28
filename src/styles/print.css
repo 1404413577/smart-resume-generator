@@ -1,118 +1,140 @@
-/* 
- * 打印样式 - 最小化干预，保持预览效果
- * 原则：只隐藏UI元素和移除视觉效果，不修改布局和文字样式
+/*
+ * 打印样式：只保留简历预览本体，其余界面全部隐藏。
+ * 模板自身按 210mm A4 宽度排版，@page 边距设为 0，避免与模板内边距叠加。
  */
 
 @media print {
-  /* 页面设置 */
   @page {
-    size: A4;
-    margin: 0; /* 取消浏览器默认边距，让内容满屏 */
+    size: A4 portrait;
+    margin: 0;
   }
 
-  /* 确保颜色正确打印 */
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-  }
-
-  /* 最小化全局修改 */
-  html, body {
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-    line-height: 1.6; /* 增加行间距 */
-  }
-
-  /* 隐藏UI控件 - 只隐藏，不修改其他元素 */
-  .app-header,
-  .app-sidebar,
-  .navigation-panel,
-  .editor-panel,
-  .preview-header,
-  .action-buttons,
-  .no-print,
-  .el-button,
-  .el-dropdown,
-  button,
-  nav:not(.resume-nav),
-  header:not(.resume-header),
-  .zoom-controls,
-  .action-controls {
-    display: none !important;
-  }
-
-  /* 预览面板在打印时占满全屏 */
-  .preview-panel {
-    width: 100% !important;
-    max-width: none !important;
-    background: white !important;
-  }
-
-  .preview-content {
-    padding: 0 !important;
-  }
-
-  /* 移除预览缩放，确保打印尺寸与实际一致 */
-  .preview-container {
-    transform: none !important;
-    transform-origin: top left !important;
-  }
-
-  #resume-preview {
-    transform: none !important;
-    transform-origin: top left !important;
-  }
-
-  /* 只移除视觉效果，不改变布局和文字样式 */
-  * {
     box-shadow: none !important;
     text-shadow: none !important;
     transition: none !important;
     animation: none !important;
   }
 
-  /* 分页控制 - 避免内容被截断 */
-  .section,
-  .work-item,
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  /* 把从 #app 到预览容器的所有布局外壳还原为普通文档流，避免固定高度/滚动裁剪 */
+  #app,
+  .app-layout,
+  .main-content,
+  .home-view,
+  .resume-builder-container,
+  .right-preview,
+  .preview-content,
+  .preview-wrapper,
+  .design-studio-layout,
+  .studio-main,
+  .preview-area,
+  .preview-viewport,
+  .preview-scroller {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    border: none !important;
+  }
+
+  /* 隐藏所有非简历界面 */
+  .app-header,
+  .left-sidebar,
+  .main-editor,
+  .preview-header,
+  .mobile-tab-bar,
+  .studio-header,
+  .settings-sidebar,
+  .preview-toolbar,
+  .el-overlay,
+  .el-drawer,
+  .el-dialog,
+  .el-message,
+  .el-message-box,
+  .no-print,
+  .el-button,
+  button,
+  nav,
+  .zoom-controls,
+  .action-controls {
+    display: none !important;
+  }
+
+  .preview-container {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    transform-origin: top left !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  #resume-preview,
+  #resume-preview-design {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    transform-origin: top left !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #resume-preview > *,
+  #resume-preview-design > * {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* 分页控制：章节块尽量不被截断，标题不落单 */
+  .resume-item,
+  .timeline-item,
+  .experience-item,
   .education-item,
   .project-item {
-    page-break-inside: avoid;
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
-  /* 多页支持 */
-  .page {
-    page-break-after: always;
-    break-after: always;
+  .section-title,
+  .section-heading,
+  .rail-title,
+  .item-header,
+  .item-heading,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
-  .page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-
-  /* 链接不显示URL */
   a[href]:after {
     content: none !important;
   }
-}
-
-/* 打印预览时的样式（在调用window.print()之前） */
-.print-preview-mode {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: white;
-  z-index: 9999;
-  overflow: auto;
-}
-
-.print-preview-mode .resume-preview {
-  width: 210mm;
-  margin: 0 auto;
-  background: white;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }

@@ -148,6 +148,16 @@
 <script setup>
 import { computed } from 'vue'
 import { useResumeStore } from '@stores/resume'
+import {
+  useTemplateTheme,
+  formatRange,
+  getSkillText,
+  hasDetailedSkills as hasDetailedSkillContent,
+  getVisibleCustomFields,
+  getAvatarPositionClass,
+  getOrderedSections
+} from '@templates/templateHelpers'
+
 const props = defineProps({
   resumeData: { type: Object, required: true },
   templateId: { type: String, default: 'modern' },
@@ -157,8 +167,37 @@ const props = defineProps({
 
 const resumeStore = useResumeStore()
 
+const BASE_TEMPLATE_DEFAULTS = {
+  primary: '#1f2937',
+  secondary: '#4b5563',
+  accent: '#2563eb',
+  text: '#111827',
+  muted: '#6b7280',
+  bg: '#ffffff',
+  border: '#d1d5db',
+  lineHeight: 1.5,
+  titleSize: 18,
+  sectionGap: 14,
+  columnGap: 24
+}
+
+const BASE_PREVIEW_THEMES = {
+  modern: { primary: '#1f2937', secondary: '#4b5563', accent: '#2563eb', border: '#cbd5e1' },
+  classic: { primary: '#111827', secondary: '#374151', accent: '#111827', border: '#9ca3af' },
+  compact: { primary: '#0f172a', secondary: '#334155', accent: '#64748b', border: '#cbd5e1' },
+  executive: { primary: '#111827', secondary: '#374151', accent: '#b45309', border: '#d1d5db' },
+  academic: { primary: '#1f2937', secondary: '#4b5563', accent: '#6b7280', border: '#9ca3af' },
+  'ats-clean': { primary: '#111111', secondary: '#333333', accent: '#111111', border: '#111111' },
+  timeline: { primary: '#8b1e3f', secondary: '#334155', accent: '#8b1e3f', border: '#c9c2bc' }
+}
+
+const { globalSettings, templateVars } = useTemplateTheme(props, {
+  prefix: 'tpl',
+  previewThemes: BASE_PREVIEW_THEMES,
+  defaults: BASE_TEMPLATE_DEFAULTS
+})
+
 const personalInfo = computed(() => props.resumeData.personalInfo || {})
-const globalSettings = computed(() => resumeStore.globalSettings || {})
 const layoutConfig = computed(() => globalSettings.value.layout || {})
 const designStyle = computed(() => {
   const value = layoutConfig.value.designStyle || 'modern'
@@ -190,96 +229,14 @@ const templateClasses = computed(() => [
   `render-${props.renderMode}`
 ].filter(Boolean))
 
-const templateVars = computed(() => {
-  const theme = globalSettings.value.theme || {}
-  const typography = globalSettings.value.typography || {}
-  const spacing = globalSettings.value.spacing || {}
-  const layout = globalSettings.value.layout || {}
-  const pageMargin = spacing.pageMargin || {}
-  const previewTheme = getPreviewTheme(props.templateId)
-
-  return {
-    '--tpl-primary': previewTheme.primary || theme.primary || '#1f2937',
-    '--tpl-secondary': previewTheme.secondary || theme.secondary || '#4b5563',
-    '--tpl-accent': previewTheme.accent || theme.accent || '#2563eb',
-    '--tpl-text': previewTheme.text || theme.textPrimary || '#111827',
-    '--tpl-muted': previewTheme.muted || theme.textSecondary || '#6b7280',
-    '--tpl-bg': previewTheme.bg || theme.background || '#ffffff',
-    '--tpl-border': previewTheme.border || theme.border || '#d1d5db',
-    '--tpl-font': typography.fontFamily || '"Noto Sans SC", "Source Han Sans SC", "Source Han Sans CN", system-ui, sans-serif',
-    '--tpl-base-size': `${typography.baseFontSize || 14}px`,
-    '--tpl-title-size': `${typography.titleFontSize || 18}px`,
-    '--tpl-line-height': spacing.lineHeight || 1.5,
-    '--tpl-section-gap': `${spacing.moduleSpacing || 14}px`,
-    '--tpl-column-gap': `${layout.columnGap || 24}px`,
-    '--tpl-padding': `${pageMargin.top ?? 24}px ${pageMargin.right ?? 24}px ${pageMargin.bottom ?? 24}px ${pageMargin.left ?? 24}px`
-  }
-})
-
-function getPreviewTheme(templateId) {
-  if (props.renderMode !== 'thumbnail') return {}
-
-  const themes = {
-    modern: { primary: '#1f2937', secondary: '#4b5563', accent: '#2563eb', border: '#cbd5e1' },
-    classic: { primary: '#111827', secondary: '#374151', accent: '#111827', border: '#9ca3af' },
-    compact: { primary: '#0f172a', secondary: '#334155', accent: '#64748b', border: '#cbd5e1' },
-    sidebar: { primary: '#334155', secondary: '#475569', accent: '#0f766e', bg: '#f8fafc', border: '#cbd5e1' },
-    executive: { primary: '#111827', secondary: '#374151', accent: '#b45309', border: '#d1d5db' },
-    creative: { primary: '#581c87', secondary: '#6b21a8', accent: '#c026d3', border: '#e9d5ff' },
-    academic: { primary: '#1f2937', secondary: '#4b5563', accent: '#6b7280', border: '#9ca3af' },
-    technical: { primary: '#0f172a', secondary: '#334155', accent: '#0284c7', border: '#bae6fd' },
-    'ats-clean': { primary: '#111111', secondary: '#333333', accent: '#111111', border: '#111111' },
-    'project-ledger': { primary: '#0f172a', secondary: '#1e3a8a', accent: '#0369a1', border: '#94a3b8' },
-    timeline: { primary: '#8b1e3f', secondary: '#334155', accent: '#8b1e3f', border: '#c9c2bc' },
-    flow: { primary: '#1f2937', secondary: '#475569', accent: '#0f766e', border: '#cbd5e1' },
-    portfolio: { primary: '#4c1d95', secondary: '#6d28d9', accent: '#be123c', border: '#ddd6fe' }
-  }
-
-  return themes[templateId] || {}
-}
-
-const avatarPositionClass = computed(() => {
-  const position = personalInfo.value.photoPosition
-  return `avatar-${['left', 'center', 'right'].includes(position) ? position : 'center'}`
-})
-
-const visibleCustomFields = computed(() => {
-  return (personalInfo.value.customFields || []).filter(field => field?.name && field?.value)
-})
-
-const getSkillText = (skill) => {
-  return (skill.description || skill.name || '').trim()
-}
-
-const hasDetailedSkills = computed(() => {
-  return (props.resumeData.skills || []).some(skill => {
-    const text = getSkillText(skill)
-    return Boolean(skill.description) || text.length > 28
-  })
-})
-
-const orderedSections = computed(() => {
-  const defaults = ['personalInfo', 'summary', 'workExperience', 'education', 'skills', 'projects', 'certifications', 'languages']
-  const order = [...new Set([...(resumeStore.sectionOrder || []), ...defaults])]
-  return order.filter(sectionKey => isVisible(sectionKey) && hasContent(sectionKey))
-})
-
-const isVisible = (sectionKey) => {
-  return resumeStore.sectionConfig?.[sectionKey]?.visible !== false
-}
-
-const hasContent = (sectionKey) => {
-  if (sectionKey === 'personalInfo') return true
-  if (sectionKey === 'summary') return Boolean(props.resumeData.summary)
-  const value = props.resumeData[sectionKey]
-  return Array.isArray(value) && value.length > 0
-}
-
-const formatRange = (start, end, current = false) => {
-  if (!start && !end && !current) return ''
-  const right = current ? '至今' : (end || '')
-  return [start, right].filter(Boolean).join(' - ')
-}
+const avatarPositionClass = computed(() => getAvatarPositionClass(personalInfo.value))
+const visibleCustomFields = computed(() => getVisibleCustomFields(personalInfo.value))
+const hasDetailedSkills = computed(() => hasDetailedSkillContent(props.resumeData.skills))
+const orderedSections = computed(() => getOrderedSections(
+  props.resumeData,
+  resumeStore.sectionOrder,
+  resumeStore.sectionConfig
+))
 </script>
 
 <style scoped>
@@ -301,10 +258,6 @@ const formatRange = (start, end, current = false) => {
   display: flex;
   flex-direction: column;
   gap: var(--tpl-section-gap);
-}
-
-.resume-section {
-  page-break-inside: avoid;
 }
 
 .personal-layout {
@@ -401,6 +354,17 @@ const formatRange = (start, end, current = false) => {
 
 .resume-item {
   page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.section-title {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.item-header {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .item-header {

@@ -32,37 +32,29 @@ const readArrayProp = (source, field) => {
 }
 
 const allowedIdPattern = /^[a-z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$/
-const allowedDensities = new Set(['compact', 'normal', 'loose'])
 
 export function validateTemplateRegistrySources({
   registrySource,
-  categoriesSource,
-  variantsSource,
-  unifiedTemplateSource,
-  previewExists = () => true
+  categoriesSource
 }) {
   const errors = []
   const warnings = []
 
   const registryMatch = registrySource.match(/export const templateRegistry = \{([\s\S]*?)\n\}/)
   const categoriesMatch = categoriesSource.match(/export const templateCategories = \{([\s\S]*?)\n\}/)
-  const variantsMatch = variantsSource.match(/export const templateVariants = \{([\s\S]*?)\n\}/)
+  const templatesMapMatch = registrySource.match(/const templates = \{([\s\S]*?)\n\}/)
 
   if (!registryMatch) errors.push('未找到 templateRegistry')
   if (!categoriesMatch) errors.push('未找到 templateCategories')
-  if (!variantsMatch) errors.push('未找到 templateVariants')
+  if (!templatesMapMatch) errors.push('未找到 templates 组件映射')
   if (errors.length) {
     return { valid: false, errors, warnings, templateIds: [], categoryIds: [] }
   }
 
   const templateIds = readKeys(registryMatch[1])
   const categoryIds = [...categoriesMatch[1].matchAll(/^\s*([a-zA-Z][\w-]*):\s*'[^']+'/gm)].map(match => match[1])
-  const variantIds = readKeys(variantsMatch[1])
+  const componentKeys = [...templatesMapMatch[1].matchAll(/^\s*'?([a-zA-Z][\w-]*)'?:\s*markRaw\(/gm)].map(match => match[1])
   const allowedCategories = new Set(categoryIds)
-  const unifiedTemplateIds = templateIds.filter((id) => {
-    const block = readObjectBlock(registrySource, id)
-    return block.includes('component: UnifiedTemplate')
-  })
 
   if (new Set(templateIds).size !== templateIds.length) {
     errors.push('templateRegistry 存在重复模板 ID')
@@ -79,7 +71,7 @@ export function validateTemplateRegistrySources({
   }
 
   for (const id of templateIds) {
-    const block = readObjectBlock(registrySource, id)
+    const block = readObjectBlock(registryMatch[1], id)
     if (!block) {
       errors.push(`无法读取模板配置: ${id}`)
       continue
@@ -88,12 +80,21 @@ export function validateTemplateRegistrySources({
     const name = readStringProp(block, 'name')
     const description = readStringProp(block, 'description')
     const category = readStringProp(block, 'category')
-    const preview = readStringProp(block, 'preview')
     const features = readArrayProp(block, 'features')
     const suitableFor = readArrayProp(block, 'suitableFor')
+    const componentMatch = block.match(/component:\s*templates(?:\.([a-zA-Z][\w-]*)|\[['"]([^'"]+)['"]\])/)
 
-    for (const field of ['name', 'component', 'description', 'preview', 'features', 'suitableFor']) {
+    for (const field of ['name', 'component', 'description', 'category', 'features', 'suitableFor']) {
       if (!block.includes(`${field}:`)) errors.push(`${id} 缺少 ${field}`)
+    }
+
+    if (componentMatch) {
+      const componentKey = componentMatch[1] || componentMatch[2]
+      if (!componentKeys.includes(componentKey)) {
+        errors.push(`${id} 引用的组件未在 templates 映射中注册: ${componentKey}`)
+      }
+    } else if (block.includes('component:')) {
+      errors.push(`${id} 的 component 必须引用 templates 映射中的组件`)
     }
 
     if (name.length < 2 || name.length > 8) errors.push(`${id} name 应为 2 到 8 个字符`)
@@ -103,37 +104,11 @@ export function validateTemplateRegistrySources({
 
     if (features.length < 3 || features.length > 5) errors.push(`${id} features 需要 3 到 5 项`)
     if (suitableFor.length < 3 || suitableFor.length > 5) errors.push(`${id} suitableFor 需要 3 到 5 项`)
-    if (!preview) {
-      errors.push(`${id} 缺少 preview 路径`)
-    } else if (!previewExists(preview)) {
-      warnings.push(`${id} 的 preview 图片不存在，将依赖组件实时缩略图: ${preview}`)
-    }
   }
 
-  for (const id of unifiedTemplateIds) {
-    if (!variantIds.includes(id)) errors.push(`${id} 使用 UnifiedTemplate 但缺少 templateVariants 配置`)
-  }
-
-  for (const id of variantIds) {
-    if (!templateIds.includes(id)) {
-      errors.push(`templateVariants 包含未注册模板 ID: ${id}`)
-      continue
-    }
-
-    const block = readObjectBlock(variantsSource, id)
-    const layout = readStringProp(block, 'layout')
-    const density = readStringProp(block, 'density')
-    const accent = readStringProp(block, 'accent')
-
-    if (!layout) errors.push(`${id} variant 缺少 layout`)
-    if (!density) errors.push(`${id} variant 缺少 density`)
-    if (!accent) errors.push(`${id} variant 缺少 accent`)
-    if (density && !allowedDensities.has(density)) errors.push(`${id} variant 使用了非法 density: ${density}`)
-    if (unifiedTemplateIds.includes(id) && layout && !unifiedTemplateSource.includes(`.layout-${layout}`)) {
-      errors.push(`${id} variant layout-${layout} 缺少 UnifiedResumeTemplate 样式`)
-    }
-    if (unifiedTemplateIds.includes(id) && accent && !unifiedTemplateSource.includes(`.accent-${accent}`)) {
-      errors.push(`${id} variant accent-${accent} 缺少 UnifiedResumeTemplate 样式`)
+  for (const key of componentKeys) {
+    if (!templateIds.includes(key)) {
+      warnings.push(`templates 映射中的组件未被 templateRegistry 使用: ${key}`)
     }
   }
 

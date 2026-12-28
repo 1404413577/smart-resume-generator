@@ -324,8 +324,8 @@ const filteredTemplates = computed(() => {
 
 const recommendedTemplates = computed(() => {
   // 推荐逻辑：选择几个热门模板
-  return templates.value.filter(template => 
-    ['professional', 'business', 'creative'].includes(template.category)
+  return templates.value.filter(template =>
+    ['professional', 'business', 'minimalist'].includes(template.category)
   ).slice(0, 3)
 })
 

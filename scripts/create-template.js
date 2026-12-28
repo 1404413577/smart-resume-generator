@@ -6,7 +6,6 @@ import { validateTemplateRegistrySources } from '../src/templates/validators/val
 
 const registryPath = 'src/templates/index.js'
 const categoriesPath = 'src/templates/templateCategories.js'
-const variantsPath = 'src/templates/templateVariants.js'
 const componentsDir = 'src/templates/components'
 
 const helpText = `
@@ -17,10 +16,6 @@ const helpText = `
   --description    模板描述，默认生成克制描述
   --features       逗号分隔，默认使用统一模板能力
   --suitable-for   逗号分隔，至少 3 项
-  --layout         默认使用 template id
-  --density        compact | normal | loose，默认 normal
-  --accent         line | panel | block | band，默认 line
-  --preview        预览路径，默认 /images/templates/{id}-preview.png
   --dry-run        只检查并展示将要写入的配置，不修改文件
 `
 
@@ -139,7 +134,7 @@ defineProps({
 </script>
 
 <style scoped>
-:deep(.template-${id} .section-title) {
+:deep(.section-title) {
   padding-bottom: 5px;
   border-bottom: 1px solid var(--tpl-border);
 }
@@ -147,13 +142,10 @@ defineProps({
 `
 }
 
-function validateSources(registrySource, categoriesSource, variantsSource) {
+function validateSources(registrySource, categoriesSource) {
   const result = validateTemplateRegistrySources({
     registrySource,
-    categoriesSource,
-    variantsSource,
-    unifiedTemplateSource: '',
-    previewExists: (preview) => fs.existsSync(path.join('public', preview.replace(/^\//, '')))
+    categoriesSource
   })
 
   if (!result.valid) {
@@ -173,10 +165,6 @@ const id = args.id || ''
 const name = args.name || ''
 const category = args.category || ''
 const description = args.description || `${name}模板，适合稳定清晰的简历阅读`
-const preview = args.preview || `/images/templates/${id}-preview.png`
-const layout = args.layout || id
-const density = args.density || 'normal'
-const accent = args.accent || 'line'
 const features = toList(args.features, ['统一实时预览', '头像位置可控', '章节排序可控'])
 const suitableFor = toList(args['suitable-for'], [])
 
@@ -185,13 +173,11 @@ if (!/^[a-z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$/.test(id)) {
 }
 if (name.length < 2 || name.length > 8) fail('--name 必须是 2 到 8 个字符')
 if (description.length < 1 || description.length > 36) fail('--description 必须是 1 到 36 个字符')
-if (!['compact', 'normal', 'loose'].includes(density)) fail('--density 只能是 compact、normal 或 loose')
 if (features.length < 3 || features.length > 5) fail('--features 需要 3 到 5 项')
 if (suitableFor.length < 3 || suitableFor.length > 5) fail('--suitable-for 需要 3 到 5 项')
 
 const registrySource = readFile(registryPath)
 const categoriesSource = readFile(categoriesPath)
-const variantsSource = readFile(variantsPath)
 const categoryIds = readCategoryIds(categoriesSource)
 const templateIds = readTemplateIds(registrySource)
 const componentBaseName = `${toPascalCase(id)}Template`
@@ -207,33 +193,27 @@ const registryBlock = `  '${id}': {
     component: templates['${id}'],
     description: '${description.replace(/'/g, "\\'")}',
     category: '${category}',
-    preview: '${preview}',
     features: ${toQuotedArray(features)},
     suitableFor: ${toQuotedArray(suitableFor)}
   }`
 
-const variantBlock = `  '${id}': { layout: '${layout}', density: '${density}', accent: '${accent}' }`
 const templateMapBlock = `  '${id}': markRaw(${componentBaseName})`
 const componentSource = buildComponentSource(componentBaseName, id)
 
 let nextRegistrySource = insertImport(registrySource, componentBaseName, componentFileName)
 nextRegistrySource = insertBeforeObjectClose(nextRegistrySource, 'const templates = {', templateMapBlock)
 nextRegistrySource = insertBeforeObjectClose(nextRegistrySource, 'export const templateRegistry = {', registryBlock)
-const nextVariantsSource = insertBeforeObjectClose(variantsSource, 'export const templateVariants = {', variantBlock)
 
-validateSources(nextRegistrySource, categoriesSource, nextVariantsSource)
+validateSources(nextRegistrySource, categoriesSource)
 
 if (args['dry-run']) {
   console.log('dry-run: 将新增组件:')
   console.log(componentPath)
   console.log('dry-run: 将追加 templateRegistry 配置:')
   console.log(registryBlock)
-  console.log('dry-run: 将追加 templateVariants 配置:')
-  console.log(variantBlock)
   process.exit(0)
 }
 
 writeFile(componentPath, componentSource)
 writeFile(registryPath, nextRegistrySource)
-writeFile(variantsPath, nextVariantsSource)
 console.log(`已创建模板配置: ${id}`)

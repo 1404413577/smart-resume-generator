@@ -2,7 +2,7 @@ import { ref, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { exportResumePdf, exportResumeWord } from '@/services/exportService'
 
-export function useResumeExport(resumeStore, currentPageManager) {
+export function useResumeExport(resumeStore) {
   const isExporting = ref(false)
   const isExportingWord = ref(false)
 
@@ -13,13 +13,8 @@ export function useResumeExport(resumeStore, currentPageManager) {
 
       const filename = `${resumeStore.resumeData.personalInfo.name || '简历'}.pdf`
 
-      await exportResumePdf({
-        elementId: 'resume-preview',
-        filename,
-        templateId: currentPageManager.value ? resumeStore.selectedTemplate : null,
-        pageSettings: resumeStore.globalSettings?.pageSettings
-      })
-      ElMessage.success('PDF导出成功！')
+      await exportResumePdf({ filename })
+      ElMessage.success('已打开打印对话框，选择“另存为 PDF”即可导出')
     } catch (error) {
       console.error('PDF导出失败:', error)
       ElMessage.error('PDF导出失败，请重试')

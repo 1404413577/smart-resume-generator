@@ -1,9 +1,5 @@
-import { getTemplate } from '@templates'
 import { normalizeResumeData } from '@/domain/resumeNormalizer'
-import { generateOptimizedPDF } from '@utils/pdf/pdfGenerator'
-import { generateMultiPageResumePDF } from '@utils/pdf/multiPagePdfGenerator'
 import { printResume as browserPrintResume } from '@utils/pdf/browserPrint'
-import { exportResumeToDocx } from '@utils/word/exportDocx'
 
 export function createDownload(blob, filename) {
   const url = URL.createObjectURL(blob)
@@ -16,22 +12,12 @@ export function createDownload(blob, filename) {
   URL.revokeObjectURL(url)
 }
 
-export async function exportResumePdf({
-  elementId,
-  filename,
-  templateId,
-  pageSettings
-}) {
-  const template = getTemplate(templateId)
-
-  if (template?.isMultiPage) {
-    return generateMultiPageResumePDF(elementId, filename, pageSettings)
-  }
-
-  return generateOptimizedPDF(elementId, filename)
+export async function exportResumePdf({ filename }) {
+  return browserPrintResume(null, { title: filename })
 }
 
 export async function exportResumeWord(resumeData, filename) {
+  const { exportResumeToDocx } = await import('@utils/word/exportDocx')
   const blob = await exportResumeToDocx(normalizeResumeData(resumeData))
   createDownload(blob, filename)
   return blob

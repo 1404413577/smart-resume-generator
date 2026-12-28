@@ -42,14 +42,11 @@
             <div class="preview-container" :style="containerStyle">
               <div id="resume-preview-design">
                 <component
-                  v-if="currentTemplateComponent"
-                  :key="previewRenderKey"
                   :is="currentTemplateComponent"
+                  :key="previewRenderKey"
                   :resume-data="resumeStore.resumeData"
                   :template-id="resumeStore.selectedTemplate"
-                  :page-settings="resumeStore.globalSettings?.pageSettings"
                 />
-                <ResumePreview v-else :key="previewRenderKey" :scale="1" />
               </div>
             </div>
           </div>
@@ -83,7 +80,6 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useResumeStore } from '@stores/resume'
-import { useGlobalStyles } from '@/composables/useGlobalStyles'
 import { getTemplate } from '@templates'
 import { exportResumePdf } from '@/services/exportService'
 import { useWindowSize } from '@vueuse/core'
@@ -98,12 +94,10 @@ import {
 import { ElMessage } from 'element-plus'
 
 import StyleSettings from '@components/settings/StyleSettingsNew.vue'
-import ResumePreview from '@components/resume/ResumePreview.vue'
 
 const router = useRouter()
 const resumeStore = useResumeStore()
 
-useGlobalStyles()
 
 const { width: windowWidth } = useWindowSize()
 const isMobile = computed(() => windowWidth.value <= 768)
@@ -157,14 +151,9 @@ const handleExportPDF = async () => {
     const filename = `${resumeName.value}_设计版.pdf`
     await nextTick()
 
-    await exportResumePdf({
-      elementId: 'resume-preview-design',
-      filename,
-      templateId: resumeStore.selectedTemplate,
-      pageSettings: resumeStore.globalSettings?.pageSettings
-    })
+    await exportResumePdf({ filename })
 
-    ElMessage.success('PDF 导出成功')
+    ElMessage.success('已打开打印对话框，选择“另存为 PDF”即可导出')
   } catch (error) {
     console.error('Export error:', error)
     ElMessage.error('导出失败')

@@ -185,6 +185,31 @@
                 <el-button size="small">导入JSON</el-button>
               </el-upload>
             </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3>导出简历</h3>
+                <p>将当前简历内容导出为 JSON 备份</p>
+              </div>
+              <el-button @click="exportResumeFile" size="small">
+                导出简历
+              </el-button>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3>导入简历</h3>
+                <p>从 JSON 备份恢复简历内容，会覆盖当前简历</p>
+              </div>
+              <el-upload
+                :auto-upload="false"
+                :show-file-list="false"
+                accept="application/json,.json"
+                :on-change="importResumeFile"
+              >
+                <el-button size="small">导入简历</el-button>
+              </el-upload>
+            </div>
           </div>
         </div>
       </div>
@@ -200,6 +225,7 @@ import { Setting } from '@element-plus/icons-vue'
 import { useResumeStore } from '@stores/resume'
 import { useSettingsStore } from '@stores/settings'
 import { checkAPIAvailability } from '@utils/ai/aiService'
+import { createDownload } from '@/services/exportService'
 
 const resumeStore = useResumeStore()
 const settingsStore = useSettingsStore()
@@ -314,6 +340,44 @@ const importSettingsFile = async (uploadFile) => {
   } catch (error) {
     console.error('导入设置失败:', error)
     ElMessage.error('导入设置失败，请检查 JSON 文件格式')
+  }
+}
+
+const exportResumeFile = () => {
+  try {
+    const name = resumeStore.resumeData.personalInfo?.name?.trim() || '简历'
+    const blob = new Blob([JSON.stringify(resumeStore.resumeData, null, 2)], { type: 'application/json' })
+    createDownload(blob, `${name}-resume.json`)
+    ElMessage.success('简历已导出')
+  } catch (error) {
+    console.error('导出简历失败:', error)
+    ElMessage.error('导出简历失败')
+  }
+}
+
+const importResumeFile = async (uploadFile) => {
+  try {
+    const text = await uploadFile.raw.text()
+    const parsed = JSON.parse(text)
+    await ElMessageBox.confirm(
+      '导入将覆盖当前简历内容，确定继续吗？',
+      '确认导入',
+      {
+        confirmButtonText: '导入',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    const result = await resumeStore.importResumeData(parsed)
+    if (!result.ok) {
+      ElMessage.error(result.errors?.[0] || '简历文件格式不正确')
+      return
+    }
+    ElMessage.success('简历已导入')
+  } catch (error) {
+    if (error === 'cancel' || error === 'close') return
+    console.error('导入简历失败:', error)
+    ElMessage.error('导入简历失败，请检查 JSON 文件格式')
   }
 }
 

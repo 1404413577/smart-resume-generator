@@ -168,6 +168,28 @@ describe('resumeStore', () => {
     expect(store.applySectionContent('summary', '')).toBe(false)
   })
 
+  it('imports resume JSON with validation and normalization', async () => {
+    const store = useResumeStore()
+    await store.init()
+    db.saveResumeToDB.mockClear()
+
+    const result = await store.importResumeData({
+      personalInfo: { name: '赵六', position: '产品经理' },
+      summary: '导入的简介',
+      workExperience: [{ company: 'ACME', jobTitle: '产品经理' }]
+    })
+
+    expect(result.ok).toBe(true)
+    expect(store.resumeData.personalInfo.name).toBe('赵六')
+    expect(store.resumeData.personalInfo.targetPosition).toBe('产品经理')
+    expect(store.resumeData.workExperience[0].position).toBe('产品经理')
+    expect(db.saveResumeToDB).toHaveBeenCalledTimes(1)
+
+    const invalid = await store.importResumeData({ personalInfo: 'bad', workExperience: 'bad' })
+    expect(invalid.ok).toBe(false)
+    expect(invalid.errors.length).toBeGreaterThan(0)
+  })
+
   it('normalizes section order and persists it', async () => {
     const store = useResumeStore()
     await store.init()

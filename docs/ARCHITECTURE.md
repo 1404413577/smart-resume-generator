@@ -104,6 +104,7 @@ src/
 - `exportService.exportResumePdf({ filename })` → `browserPrint.printResume` → `window.print()`，用户在打印对话框选择「另存为 PDF」。
 - `exportService.exportResumeWord(resumeData, filename)` → 动态 `import('@utils/word/exportDocx')` → 生成 Blob 并下载。
 - `useResumeExport` 管理导出 loading 与消息提示，供首页和设计工作室复用。
+- 设置页支持导出/导入简历 JSON 备份：导入先经 `validateResumeData` 校验，再由 `resumeStore.importResumeData` 归一化并写入 IndexedDB。
 
 ## 7. AI 层
 

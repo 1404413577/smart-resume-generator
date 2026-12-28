@@ -9,6 +9,7 @@ import {
 } from '@utils/db'
 import { PHOTO_POSITIONS, DEFAULT_SECTION_ORDER, createEmptyResumeData } from '@/domain/resumeSchema'
 import { normalizeResumeData } from '@/domain/resumeNormalizer'
+import { validateResumeData } from '@/domain/resumeValidator'
 import { useSettingsStore } from '@stores/settings'
 
 // 生成唯一 ID，避免 Date.now() 在高频调用时的冲突
@@ -387,6 +388,17 @@ export const useResumeStore = defineStore('resume', () => {
     return persistData()
   }
 
+  // 导入简历 JSON 备份
+  const importResumeData = async (data) => {
+    const validation = validateResumeData(data)
+    if (!validation.valid) {
+      return { ok: false, errors: validation.errors, warnings: validation.warnings }
+    }
+    resumeData.value = normalizeResumeData(data)
+    await persistData()
+    return { ok: true, errors: [], warnings: validation.warnings }
+  }
+
   // 应用 AI 生成的章节内容
   const applySectionContent = (section, content) => {
     if (!AI_SECTION_KEYS.includes(section) || content == null) return false
@@ -540,6 +552,7 @@ export const useResumeStore = defineStore('resume', () => {
     removeCertification,
     applyTemplate,
     updateSectionOrder,
+    importResumeData,
     applySectionContent,
     startAutoSave,
     stopAutoSave,

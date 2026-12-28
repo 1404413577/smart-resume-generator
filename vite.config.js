@@ -33,6 +33,7 @@ export default defineConfig({
         name: '智能简历生成器',
         short_name: '智能简历',
         description: '基于 AI 的专业简历生成工具',
+        lang: 'zh-CN',
         theme_color: '#409eff',
         background_color: '#ffffff',
         display: 'standalone',

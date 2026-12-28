@@ -35,11 +35,13 @@ fs.writeFileSync(path.join(publicDir, 'favicon.svg'), faviconSVG, 'utf8')
 console.log('✅ 生成favicon.svg')
 
 // 更新site.webmanifest
+const basePath = (process.env.VITE_BASE_PATH || '/').replace(/\/?$/, '/')
 const manifest = {
   "name": "简历编辑器 - 专业在线简历制作工具",
   "short_name": "简历编辑器",
   "description": "专业的在线简历编辑器，提供多种精美简历模板，支持实时预览、PDF导出。",
-  "start_url": "/",
+  "start_url": basePath,
+  "scope": basePath,
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#409eff",
@@ -48,18 +50,18 @@ const manifest = {
   "lang": "zh-CN",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": `${basePath}favicon.svg`,
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-192x192.svg",
+      "src": `${basePath}icon-192x192.svg`,
       "sizes": "192x192",
       "type": "image/svg+xml"
     },
     {
-      "src": "/icon-512x512.svg",
+      "src": `${basePath}icon-512x512.svg`,
       "sizes": "512x512",
       "type": "image/svg+xml"
     }
